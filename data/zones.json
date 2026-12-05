@@ -1,0 +1,302 @@
+{
+  "asOf": "2026-12-04",
+  "zones": [
+    {
+      "id": "karnataka-bengaluru-zone-1",
+      "name": "Zone 1",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "560085"
+      ],
+      "areas": [
+        "Girinagar",
+        "Banashankari III Stage",
+        "Kathriguppe"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-2",
+      "name": "Zone 2",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "562125"
+      ],
+      "areas": [
+        "Kugur",
+        "Sarjapura",
+        "Neriga",
+        "Handenahalli",
+        "Dommasandra"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-3",
+      "name": "Zone 3",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "560300"
+      ],
+      "areas": [
+        "Bangalore International Airport"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-4",
+      "name": "Zone 4",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "572109"
+      ],
+      "areas": [
+        "Town Hall"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-5",
+      "name": "Zone 5",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "560111"
+      ],
+      "areas": [
+        "Kumaraswamy Layout"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-6",
+      "name": "Zone 6",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "560090"
+      ],
+      "areas": [
+        "Tarabanahalli"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "karnataka-bengaluru-zone-7",
+      "name": "Zone 7",
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "region": "Bengaluru",
+      "areaType": "Urban",
+      "pincodes": [
+        "560001"
+      ],
+      "areas": [
+        "CMM Court Complex",
+        "Mahatma Gandhi Road",
+        "Bangalore G.P.O.",
+        "Vasanthanagar",
+        "HighCourt",
+        "Dr. Ambedkar Veedhi",
+        "Vidhana Soudha",
+        "Rajbhavan",
+        "Legislators Home"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "karnataka-chiknayakanhalli-zone-1",
+      "name": "Zone 1",
+      "state": "Karnataka",
+      "city": "Chiknayakanhalli",
+      "region": "Tumakuru",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "572214"
+      ],
+      "areas": [
+        "Chikkanayakana Halli"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "tamil-nadu-chennai-zone-1",
+      "name": "Zone 1",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "region": "Chennai",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "600114"
+      ],
+      "areas": [
+        "Meenampakkam"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "tamil-nadu-chennai-zone-2",
+      "name": "Zone 2",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "region": "Chennai",
+      "areaType": "Urban",
+      "pincodes": [
+        "600118"
+      ],
+      "areas": [
+        "Kodungaiyur",
+        "Erukkancheri",
+        "RV Nagar"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "tamil-nadu-chennai-zone-3",
+      "name": "Zone 3",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "region": "Chennai",
+      "areaType": "Urban",
+      "pincodes": [
+        "600107"
+      ],
+      "areas": [
+        "Koyambedu Wholesale Market Complex",
+        "Koyambedu"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "tamil-nadu-chennai-zone-4",
+      "name": "Zone 4",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "region": "Chennai",
+      "areaType": "Urban",
+      "pincodes": [
+        "600104",
+        "600113",
+        "600106"
+      ],
+      "areas": [
+        "High Court Building",
+        "Tidel Park",
+        "TTTI Taramani"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "tamil-nadu-chennai-zone-5",
+      "name": "Zone 5",
+      "state": "Tamil Nadu",
+      "city": "Chennai",
+      "region": "Chennai",
+      "areaType": "Urban",
+      "pincodes": [
+        "600102"
+      ],
+      "areas": [
+        "Anna Nagar East"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "tamil-nadu-hosur-zone-1",
+      "name": "Zone 1",
+      "state": "Tamil Nadu",
+      "city": "Hosur",
+      "region": "Krishnagiri",
+      "areaType": "Urban",
+      "pincodes": [
+        "635119",
+        "635126"
+      ],
+      "areas": [
+        "Agaram",
+        "Uddanapalli",
+        "Haleseebam",
+        "Pathakota",
+        "Thuppuganapalli",
+        "Senamavu",
+        "Begepalli",
+        "Mookandapalli",
+        "Hosur Industrial Complex"
+      ],
+      "publicStatus": "sold"
+    },
+    {
+      "id": "tamil-nadu-hosur-zone-2",
+      "name": "Zone 2",
+      "state": "Tamil Nadu",
+      "city": "Hosur",
+      "region": "Krishnagiri",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "635124"
+      ],
+      "areas": [
+        "Belathur"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "tamil-nadu-hosur-zone-3",
+      "name": "Zone 3",
+      "state": "Tamil Nadu",
+      "city": "Hosur",
+      "region": "Krishnagiri",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "635117"
+      ],
+      "areas": [
+        "Shoolagiri",
+        "Koneripalli",
+        "Samanapalli",
+        "Chembarasanapalli",
+        "Enusonai",
+        "Chennapalli",
+        "Kalingavaram",
+        "Chappadi",
+        "Peddachigaralapalli",
+        "Kumbalam"
+      ],
+      "publicStatus": "available"
+    },
+    {
+      "id": "tamil-nadu-hosur-zone-4",
+      "name": "Zone 4",
+      "state": "Tamil Nadu",
+      "city": "Hosur",
+      "region": "Krishnagiri",
+      "areaType": "Non-Urban",
+      "pincodes": [
+        "635114"
+      ],
+      "areas": [
+        "Saragapalli",
+        "Chinnappareddypalayam",
+        "Peddabelagondapalli",
+        "Devaganapalli"
+      ],
+      "publicStatus": "sold"
+    }
+  ]
+}

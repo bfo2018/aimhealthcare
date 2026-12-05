@@ -1,26 +1,1949 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
+/* -------------------------------------------------------------------------
+ * Design tokens → Tailwind theme
+ * Every brand colour lives in the `:root` block below. Change it there and
+ * the whole site (including shadcn/ui components) follows.
+ * ----------------------------------------------------------------------- */
 @theme inline {
+  /* Typography (Plus Jakarta Sans is wired up via next/font in app/layout.tsx) */
+  --font-sans:
+    var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Surfaces & text */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-to: var(--primary-to);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Status */
+  --color-emergency: var(--emergency);
+  --color-emergency-foreground: var(--emergency-foreground);
+  --color-emergency-soft: var(--emergency-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-destructive: var(--destructive);
+
+  /* Per-card accent: set `data-accent="…"` on an element, then use
+     text-tone-ink / bg-tone / bg-tone-soft / ring-tone on it or its children. */
+  --color-tone: var(--tone);
+  /* Text-safe variant of the tone (WCAG AA on white and on tone-soft). Use
+     text-tone-ink for text and icons; bg-tone / ring-tone for fills. */
+  --color-tone-ink: var(--tone-ink);
+  /* Text on a solid bg-tone fill */
+  --color-tone-on: var(--tone-on);
+  /* Fill for solid surfaces that carry small text (buttons, step numbers).
+     Same as the tone, except where white text would fail AA (sky). */
+  --color-tone-solid: var(--tone-solid);
+  --color-tone-soft: var(--tone-soft);
+
+  /* Radius scale (shadcn derives sm…4xl from --radius) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Gentle idle float used by animation placeholders (transform only) */
+  --animate-float: float 4s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* CSS-only entrance for above-the-fold content: no JS needed, so the
+     hero is visible as soon as it's painted (better LCP) */
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translate(var(--fade-x, 0px), var(--fade-y, 24px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Slower, slightly larger float for big elements like the phone mockup */
+  --animate-float-slow: float-slow 7s ease-in-out infinite;
+  @keyframes float-slow {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-12px) rotate(0.6deg);
+    }
+  }
+
+  /* Soft, layered shadows for the CRM/SaaS look */
+  --shadow-soft:
+    0 1px 2px oklch(0.25 0.04 245 / 0.05),
+    0 8px 24px -10px oklch(0.25 0.04 245 / 0.12);
+  --shadow-lift:
+    0 2px 4px oklch(0.25 0.04 245 / 0.05),
+    0 18px 40px -14px oklch(0.25 0.04 245 / 0.22);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.625rem;
+
+  /* Neutrals: white page, soft cool-gray surfaces */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.035 250);
+  --surface: oklch(0.975 0.005 230);
+  --surface-foreground: oklch(0.21 0.035 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.035 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.035 250);
+  --muted: oklch(0.96 0.007 230);
+  --muted-foreground: oklch(0.5 0.025 250);
+  --border: oklch(0.92 0.008 230);
+  --input: oklch(0.92 0.008 230);
+  --ring: oklch(0.5 0.1 205);
+
+  /* Primary: calm medical teal → blue */
+  --primary: oklch(0.5 0.1 205);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-soft: oklch(0.96 0.025 205);
+  --primary-to: oklch(0.55 0.14 245);
+  --secondary: oklch(0.96 0.022 205);
+  --secondary-foreground: oklch(0.38 0.08 215);
+  --accent: oklch(0.96 0.022 205);
+  --accent-foreground: oklch(0.38 0.08 215);
+
+  /* Emergency: red */
+  --emergency: oklch(0.54 0.22 27);
+  --emergency-foreground: oklch(0.99 0 0);
+  --emergency-soft: oklch(0.96 0.025 22);
+  --destructive: var(--emergency);
+
+  /* Success: green */
+  --success: oklch(0.5 0.14 150);
+  --success-foreground: oklch(0.99 0 0);
+  --success-soft: oklch(0.96 0.035 150);
+
+  /* Default tone follows the primary colour */
+  --tone: var(--primary);
+  --tone-soft: var(--primary-soft);
+  --tone-ink: var(--tone);
+  --tone-on: white;
+  --tone-solid: var(--tone);
+}
+
+/* Accent tones available to services / apps (see AccentColor in lib/data.ts) */
+[data-accent] {
+  --tone-soft: color-mix(in oklch, var(--tone) 12%, white);
+  --tone-ink: color-mix(in oklch, var(--tone) var(--ink-mix, 100%), black);
+  --tone-on: white;
+  --tone-solid: var(--tone);
+}
+[data-accent="primary"] {
+  --tone: var(--primary);
+}
+[data-accent="sky"] {
+  --tone: oklch(0.58 0.13 240);
+  --ink-mix: 78%;
+  /* White on the raw sky tone is 4.2:1; this darker shade of it is 5.4:1. */
+  --tone-solid: color-mix(in oklch, var(--tone) 90%, black);
+}
+[data-accent="indigo"] {
+  --tone: oklch(0.52 0.18 275);
+}
+[data-accent="violet"] {
+  --tone: oklch(0.54 0.2 305);
+  --ink-mix: 90%;
+}
+[data-accent="amber"] {
+  --tone: oklch(0.66 0.15 65);
+  --ink-mix: 62%;
+  --tone-on: oklch(0.2 0.04 65);
+}
+[data-accent="emergency"] {
+  --tone: var(--emergency);
+}
+[data-accent="success"] {
+  --tone: var(--success);
+}
+
+/* -------------------------------------------------------------------------
+ * Base
+ * ----------------------------------------------------------------------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    scroll-padding-top: 5rem; /* clear the sticky navbar for #anchors */
+  }
+  body {
+    @apply bg-background text-foreground;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 22%, white);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Shared utilities
+ * ----------------------------------------------------------------------- */
+
+/* Page-width wrapper used by every section, navbar and footer */
+@utility layout-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Vertical rhythm for page sections */
+@utility section-y {
+  padding-block: 4rem;
+  @media (min-width: 40rem) {
+    padding-block: 6rem;
+  }
+}
+
+/* Teal → blue brand gradient */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    var(--primary-to) 100%
+  );
+}
+@utility text-brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--primary) 0%,
+    var(--primary-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft decorative glow for hero / CTA backgrounds */
+@utility bg-brand-glow {
+  background-image:
+    radial-gradient(
+      60% 50% at 20% 0%,
+      color-mix(in oklch, var(--primary) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 45% at 90% 10%,
+      color-mix(in oklch, var(--primary-to) 12%, transparent),
+      transparent 70%
+    );
+}
+
+/* Subtle pulsing red glow for the Emergency button / card.
+   Only `transform` and `opacity` are animated (on a pseudo-element). */
+@utility emergency-pulse {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pulse-color, var(--emergency));
+    opacity: 0;
+    pointer-events: none;
+    animation: emergency-pulse 2.4s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes emergency-pulse {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+/* Soft pulsing red halo for large emergency surfaces (cards, banners).
+   Opacity-only animation on a blurred pseudo-element behind the surface. */
+@utility emergency-glow {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border-radius: calc(var(--radius-2xl) + 4px);
+    background: var(--emergency);
+    filter: blur(22px);
+    opacity: 0.18;
+    pointer-events: none;
+    animation: emergency-glow 2.8s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+      opacity: 0.25;
+    }
+  }
+}
+
+@keyframes emergency-glow {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+/* Accordion height animation is layout-based by nature (Radix measures the
+   content); skip it entirely for users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="accordion-content"] {
+    animation: none !important;
+  }
+}
+
+/* Global safety net: whatever else animates, users who prefer reduced motion
+   get no looping, parallax-like or long transitions. Individual components
+   also handle this themselves (useReducedMotion / motion-reduce:). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Services hub (components/sections/ServicesHub.tsx)
+ * Everything below animates transform / opacity only. All idle animation is
+ * paused via [data-hub-paused="true"] (off-screen or hidden tab); rotation is
+ * additionally paused on hover/focus via [data-hub-hover="true"].
+ * ----------------------------------------------------------------------- */
+@keyframes hub-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hub-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.3);
+  }
+}
+/* A dot travels logo -> node and back. --dx/--dy are in SVG user units. */
+@keyframes hub-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
+  }
+  46%,
+  54% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+  60% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+
+.hub-ring {
+  /* Static fallback (reduced motion): faint concentric rings */
+  opacity: 0.18;
+  transform: scale(var(--rs, 1.6));
+}
+.hub-pulse {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-spin {
+    animation: hub-spin 120s linear infinite;
+  }
+  .hub-counter {
+    animation: hub-spin 120s linear infinite reverse;
+  }
+  .hub-ring {
+    animation: hub-ring 7s ease-out infinite;
+    animation-delay: var(--rd, 0s);
+  }
+  .hub-pulse {
+    display: inline;
+    animation: hub-pulse 7s ease-in-out infinite;
+    animation-delay: var(--pd, 0s);
+    opacity: 0;
+  }
+  [data-hub-paused="true"] :is(.hub-spin, .hub-counter, .hub-ring, .hub-pulse),
+  [data-hub-paused="true"] .emergency-pulse::before {
+    animation-play-state: paused;
+  }
+  [data-hub-hover="true"] :is(.hub-spin, .hub-counter) {
+    animation-play-state: paused;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Franchise zone-grid illustration (components/franchise/ZoneGridIllustration)
+ * Opacity and transform only. The static values are what users who prefer
+ * reduced motion see: a calm, un-animated grid with a few zones highlighted.
+ * ----------------------------------------------------------------------- */
+@keyframes zone-claim {
+  0%,
+  100% {
+    opacity: 0.06;
+  }
+  40%,
+  60% {
+    opacity: 0.8;
+  }
+}
+@keyframes zone-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+.zone-claimed {
+  opacity: 0.3;
+}
+.zone-live {
+  opacity: 0.4;
+  transform: scale(1.25);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zone-claimed {
+    opacity: 0.06;
+    animation: zone-claim 6.4s ease-in-out infinite;
+  }
+  .zone-live {
+    transform: none;
+    animation: zone-ring 2.6s ease-out infinite;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Service stories (components/story, components/sections/ServiceStory.tsx)
+ * Everything animates transform / opacity only. The static markup (no
+ * [data-story-live]) is the "final frame" shown on the server, on the home
+ * cards and to users who prefer reduced motion. Motion is switched on by
+ * [data-story-live] inside a no-preference media query, and frozen with
+ * [data-story-paused="true"] (hover, focus, Pause button, off-screen, hidden
+ * tab).
+ * ----------------------------------------------------------------------- */
+[data-story] .st {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@keyframes st-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes st-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes st-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes st-in-l {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+}
+@keyframes st-in-r {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+}
+@keyframes st-press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.9);
+  }
+}
+@keyframes st-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.008);
+  }
+}
+@keyframes st-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes st-tilt {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes st-talk {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes st-vib {
+  0%,
+  50%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  6%,
+  18%,
+  30% {
+    transform: translate(-1.6px, 0) rotate(-2.2deg);
+  }
+  12%,
+  24%,
+  36% {
+    transform: translate(1.6px, 0) rotate(2.2deg);
+  }
+}
+@keyframes st-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes st-wave {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes st-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes st-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes st-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes st-handwave {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes st-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes st-swing {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes st-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+/* A marker travels along a route. --x0..--x2 / --y0..--y2 are offsets from
+   the destination (the static position), in SVG user units. */
+@keyframes st-route {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  34% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  68% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+/* Slides in from --from and settles at the static position. */
+@keyframes st-drive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, -220px));
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes st-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy));
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+/* Visible only at the start of a scene, then gone (e.g. a phone that is
+   ringing before it is answered). Hidden in the static frame. */
+@keyframes st-early {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Appears for a moment (a tap indicator), then gone. Hidden in the static frame. */
+@keyframes st-blip {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes st-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes st-camera {
+  from {
+    transform: scale(1.035);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* one-shot entrances: play once, hold the final (static) state */
+  [data-story-live] :is(.st-fade, .st-rise, .st-drop, .st-pop, .st-grow, .st-in-l, .st-in-r, .st-press, .st-route, .st-drive, .st-fly) {
+    animation-duration: var(--t, 0.6s);
+    animation-delay: var(--d, 0s);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-iteration-count: 1;
+  }
+  [data-story-live] .st-fade {
+    animation-name: st-fade;
+  }
+  [data-story-live] .st-rise {
+    animation-name: st-rise;
+  }
+  [data-story-live] .st-drop {
+    animation-name: st-drop;
+  }
+  [data-story-live] .st-pop {
+    animation-name: st-pop;
+  }
+  [data-story-live] .st-grow {
+    animation-name: st-grow;
+  }
+  [data-story-live] .st-early {
+    animation: st-early var(--t, 2s) linear both;
+  }
+  [data-story-live] .st-blip {
+    animation: st-blip var(--t, 1.4s) linear both;
+    animation-delay: var(--d, 0s);
+  }
+  [data-story-live] .st-in-l {
+    animation-name: st-in-l;
+  }
+  [data-story-live] .st-in-r {
+    animation-name: st-in-r;
+  }
+  [data-story-live] .st-press {
+    animation-name: st-press;
+    animation-timing-function: ease-in-out;
+  }
+  [data-story-live] .st-route {
+    animation-name: st-route;
+    animation-timing-function: linear;
+  }
+  [data-story-live] .st-drive {
+    animation-name: st-drive;
+  }
+  [data-story-live] .st-fly {
+    animation-name: st-fly;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* idle loops */
+  [data-story-live]
+    :is(.st-breathe, .st-blink, .st-tilt, .st-talk, .st-vib, .st-ring, .st-wave, .st-pulse, .st-live, .st-float, .st-handwave, .st-nod, .st-swing, .st-lift) {
+    animation-duration: var(--t, 4s);
+    animation-delay: var(--d, 0s);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  [data-story-live] .st-breathe {
+    animation-name: st-breathe;
+    --t: 4.2s;
+  }
+  [data-story-live] .st-blink {
+    animation-name: st-blink;
+    --t: 4.8s;
+  }
+  [data-story-live] .st-tilt {
+    animation-name: st-tilt;
+    --t: 6s;
+  }
+  [data-story-live] .st-talk {
+    animation-name: st-talk;
+    --t: 0.55s;
+  }
+  [data-story-live] .st-vib {
+    animation-name: st-vib;
+    --t: 1.3s;
+  }
+  [data-story-live] .st-ring {
+    animation-name: st-ring;
+    animation-timing-function: ease-out;
+    --t: 1.8s;
+  }
+  [data-story-live] .st-wave {
+    animation-name: st-wave;
+    --t: 1.4s;
+  }
+  [data-story-live] .st-pulse {
+    animation-name: st-pulse;
+    --t: 1.8s;
+  }
+  [data-story-live] .st-live {
+    animation-name: st-live;
+    --t: 1.2s;
+  }
+  [data-story-live] .st-float {
+    animation-name: st-float;
+    --t: 3.4s;
+  }
+  [data-story-live] .st-handwave {
+    animation-name: st-handwave;
+    --t: 1s;
+  }
+  [data-story-live] .st-nod {
+    animation-name: st-nod;
+    --t: 2.2s;
+  }
+  [data-story-live] .st-swing {
+    animation-name: st-swing;
+    --t: 1.6s;
+  }
+  [data-story-live] .st-lift {
+    animation-name: st-lift;
+    --t: 1.9s;
+  }
+
+  /* gentle "camera" drift across the length of a scene */
+  [data-story-live] .st-camera {
+    animation: st-camera var(--scene-ms, 4600ms) ease-out both;
+  }
+
+  [data-story-paused="true"] :is(.st, .st-camera) {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Ring waves only exist while they animate; the static frame stays clean. */
+[data-story] .st-ring,
+[data-story] .st-blip,
+[data-story] .st-early {
+  opacity: 0;
+}
+[data-story] .st-grow {
+  transform-origin: 0% 50%;
+}
+
+/* -------------------------------------------------------------------------
+ * Partner request illustration (components/join/PartnerRequestIllustration)
+ * One calm 9 s loop: the phone rings with a request, the doctor accepts it,
+ * a checkmark appears, then it resets. Opacity and transform only. Without
+ * [data-partner-live] (and for users who prefer reduced motion) the static
+ * markup is the finished frame: request accepted, checkmark shown.
+ * ----------------------------------------------------------------------- */
+[data-partner] .pr {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+/* Parts that only exist during the loop are hidden in the finished frame. */
+[data-partner] :is(.pr-request, .pr-chip, .pr-ring, .pr-tap) {
+  opacity: 0;
+}
+
+@keyframes pr-request {
+  0%,
+  32% {
+    opacity: 1;
+  }
+  36%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pr-chip {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  8%,
+  32% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes pr-pop {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  41% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  44%,
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes pr-vib {
+  0%,
+  19%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  1%,
+  3%,
+  14%,
+  16%,
+  18% {
+    transform: translate(-1.6px, 0) rotate(-2.2deg);
+  }
+  2%,
+  4%,
+  15%,
+  17% {
+    transform: translate(1.6px, 0) rotate(2.2deg);
+  }
+  5%,
+  13% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+@keyframes pr-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.55);
+  }
+  12%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes pr-tap {
+  0%,
+  25% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes pr-press {
+  0%,
+  28%,
+  34%,
+  100% {
+    transform: scale(1);
+  }
+  31% {
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-partner-live] .pr {
+    animation-duration: 9s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    /* "none": during a delay the element keeps its static (hidden) style. */
+    animation-fill-mode: none;
+    animation-delay: var(--d, 0s);
+  }
+  [data-partner-live] .pr-request {
+    animation-name: pr-request;
+  }
+  [data-partner-live] .pr-chip {
+    animation-name: pr-chip;
+  }
+  [data-partner-live] .pr-pop {
+    animation-name: pr-pop;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-partner-live] .pr-vib {
+    animation-name: pr-vib;
+    animation-timing-function: linear;
+  }
+  [data-partner-live] .pr-ring {
+    animation-name: pr-ring;
+    animation-timing-function: ease-out;
+  }
+  [data-partner-live] .pr-tap {
+    animation-name: pr-tap;
+  }
+  [data-partner-live] .pr-press {
+    animation-name: pr-press;
+  }
+  [data-partner-paused="true"] .pr {
+    animation-play-state: paused;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Partner loop illustrations (components/join/PartnerLoopFrame)
+ * Used on /join/pharmacy and /join/driver. Same approach as the doctor hero:
+ * one calm 11 s CSS loop (1% = 0.11 s), every part has its own keyframes on
+ * that shared timeline, so something is always moving. Opacity and transform
+ * only (plus stroke-dashoffset for the drawn route). Without [data-loop-live]
+ * (and for users who prefer reduced motion) the static markup is the finished
+ * frame, and parts that only exist during the loop are hidden.
+ *
+ *  0-31%   the phone rings (waves, vibration, bouncing badge), a card arrives
+ *  26-37%  "Accept" is pressed (tap, ripple), the screen switches to a check
+ *  37-83%  pharmacy: items drop into the bag, it is sealed, the driver arrives
+ *          driver:   the route draws shop-ward then home-ward, pin travels
+ *  83-93%  the finished frame holds (handover check)
+ *  93-100% everything fades out; a short calm pause, then the loop restarts
+ * ----------------------------------------------------------------------- */
+[data-loop] .lp {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+[data-loop] .lp-lean,
+[data-loop] .lp-pulse {
+  transform-origin: 50% 100%;
+}
+[data-loop] .lp-bar {
+  transform-origin: 0% 50%;
+}
+/* Parts that only exist during the loop are hidden in the finished frame. */
+[data-loop]
+  :is(.lp-ring, .lp-ripple, .lp-tap, .lp-req, .lp-badge, .lp-card, .lp-reqcard, .lp-drop, .lp-spark, .lp-shopchk, .lp-float, .lp-base, .lp-tr-x, .lp-tr-y) {
+  opacity: 0;
+}
+
+/* --- shared: the phone rings and the request is accepted --- */
+@keyframes lp-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.55);
+  }
+  12%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes lp-vib {
+  0%,
+  2%,
+  12%,
+  13%,
+  23%,
+  24%,
+  31%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  3%,
+  5%,
+  7%,
+  9%,
+  11%,
+  14%,
+  16%,
+  18%,
+  20%,
+  22% {
+    transform: translate(-1.6px, 0) rotate(-2.2deg) scale(1);
+  }
+  4%,
+  6%,
+  8%,
+  10%,
+  15%,
+  17%,
+  19%,
+  21% {
+    transform: translate(1.6px, 0) rotate(2.2deg) scale(1);
+  }
+  /* the phone dips a little as it is pressed */
+  28% {
+    transform: translate(-1.5px, 2.5px) rotate(0deg) scale(0.97);
+  }
+}
+@keyframes lp-badge {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.3);
+  }
+  6% {
+    opacity: 1;
+    transform: translateY(0) scale(0.95);
+  }
+  8%,
+  13%,
+  16%,
+  21%,
+  27% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  14%,
+  19% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1);
+  }
+  29% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+}
+@keyframes lp-tap {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  27% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  31% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  35%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes lp-ripple {
+  0%,
+  28.5% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  29.5% {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes lp-press {
+  0%,
+  27%,
+  32%,
+  100% {
+    transform: scale(1);
+  }
+  29.5% {
+    transform: scale(0.84);
+  }
+}
+@keyframes lp-req {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  33%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes lp-pop {
+  0%,
+  32% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  39%,
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+/* the character leans in to press, then settles; a gentle sway all the time */
+@keyframes lp-lean {
+  0%,
+  26%,
+  40%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate(1px, -1px) rotate(0.7deg);
+  }
+  20% {
+    transform: translate(0, 0) rotate(-0.4deg);
+  }
+  29% {
+    transform: translate(-1.5px, 2px) rotate(-1.6deg);
+  }
+  34% {
+    transform: translate(0, -2px) rotate(1deg);
+  }
+  55% {
+    transform: translate(1px, 0) rotate(0.6deg);
+  }
+  70% {
+    transform: translate(-1px, -1px) rotate(-0.5deg);
+  }
+  85% {
+    transform: translate(1px, 0) rotate(0.6deg);
+  }
+}
+/* the check on the order / request card */
+@keyframes lp-tick {
+  0%,
+  29% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  36%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- always-on accents and the progress bar --- */
+@keyframes lp-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) rotate(0deg);
+  }
+  20%,
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx, 6px), -26px) rotate(40deg);
+  }
+}
+@keyframes lp-bar {
+  0% {
+    opacity: 1;
+    transform: scaleX(0.001);
+  }
+  96%,
+  98% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* --- pharmacy hero --- */
+@keyframes lp-card {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  8%,
+  58% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  63%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes lp-sheet {
+  0%,
+  4% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-8deg);
+  }
+  9% {
+    opacity: 1;
+    transform: scale(1.12) rotate(2deg);
+  }
+  12%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes lp-lines {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  14%,
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* A medicine pops up above the bag, then drops into it (hidden behind the
+ * bag). Each bottle is the same motion shifted later with --sh. */
+@keyframes lp-drop {
+  0%,
+  41% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.7);
+  }
+  43% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  44.5%,
+  45.5% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  47% {
+    opacity: 1;
+    transform: translateY(2px) scale(1);
+  }
+  49% {
+    opacity: 1;
+    transform: translateY(36px) scale(1);
+  }
+  49.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(36px) scale(1);
+  }
+}
+/* Relative to its final place in the driver's hand: starts on the counter
+ * (-10px, 8px), drops in, bumps as each bottle lands, bounces once when
+ * sealed, then is lifted into the driver's hand. */
+@keyframes lp-bag {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translate(-10px, -34px) scale(0.85, 0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-10px, 12px) scale(1.08, 0.92);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-10px, 6px) scale(0.97, 1.04);
+  }
+  44%,
+  48.5%,
+  51%,
+  53%,
+  55.5%,
+  57.5%,
+  60%,
+  69%,
+  77% {
+    opacity: 1;
+    transform: translate(-10px, 8px) scale(1, 1);
+  }
+  49.5%,
+  54%,
+  58.5% {
+    opacity: 1;
+    transform: translate(-10px, 10px) scale(1.03, 0.96);
+  }
+  62.5% {
+    opacity: 1;
+    transform: translate(-10px, -14px) scale(0.96, 1.07);
+  }
+  65.5% {
+    opacity: 1;
+    transform: translate(-10px, 10px) scale(1.09, 0.9);
+  }
+  67.5% {
+    opacity: 1;
+    transform: translate(-10px, 8px) scale(0.98, 1.03);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0, -10px) scale(1.04, 0.98);
+  }
+  83%,
+  93% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1, 1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+@keyframes lp-spark {
+  0%,
+  62% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+  69%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6) rotate(90deg);
+  }
+}
+/* The driver walks in from the right (always inside the frame), takes the bag. */
+@keyframes lp-driver {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(24px, 0);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(14px, -3px);
+  }
+  69% {
+    opacity: 1;
+    transform: translate(8px, 0);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(4px, -3px);
+  }
+  75%,
+  80%,
+  84%,
+  93% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(0, -4px);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes lp-chk {
+  0%,
+  81% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  87.5%,
+  93% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* --- driver hero --- */
+@keyframes lp-reqcard {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  8%,
+  37% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes lp-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lp-map {
+  0%,
+  36% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  42%,
+  93% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+/* The route draws from the start to the shop, then on to the home. */
+@keyframes lp-draw1 {
+  0%,
+  44% {
+    stroke-dashoffset: 100;
+  }
+  56%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lp-draw2 {
+  0%,
+  62% {
+    stroke-dashoffset: 100;
+  }
+  76%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+/* Offsets are relative to the pin's final place at the home. Map points in
+ * DriverDeliveryIllustration: start A (190,102), shop B (68,102), home C (68,230),
+ * so A-C = (122,-128) and B-C = (0,-128). Same stops as the route drawing. */
+@keyframes lp-pin {
+  0%,
+  44% {
+    transform: translate(122px, -128px);
+  }
+  56%,
+  63% {
+    transform: translate(0, -128px);
+  }
+  76%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes lp-bagmove {
+  0%,
+  56% {
+    opacity: 0;
+    transform: translate(0, -138px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, -128px) scale(1.12);
+  }
+  62%,
+  63% {
+    opacity: 1;
+    transform: translate(0, -128px) scale(1);
+  }
+  76% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(0, -6px) scale(1.06);
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes lp-shopchk {
+  0%,
+  56% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  59.5% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  62%,
+  66% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  69%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes lp-homechk {
+  0%,
+  77% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  81% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  83.5%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lp-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes lp-base {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.4);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes lp-halo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+}
+/* small dots driving along the roads of the map */
+@keyframes lp-tr-y {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  8%,
+  92% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--dist));
+  }
+}
+@keyframes lp-tr-x {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  8%,
+  92% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--dist));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-loop-live] .lp {
+    animation-duration: var(--t, 11s);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: none;
+    animation-delay: var(--d, 0s);
+  }
+  [data-loop-live] .lp-ring {
+    animation-name: lp-ring;
+    animation-timing-function: ease-out;
+  }
+  [data-loop-live] .lp-vib {
+    animation-name: lp-vib;
+    animation-timing-function: linear;
+  }
+  [data-loop-live] .lp-badge {
+    animation-name: lp-badge;
+  }
+  [data-loop-live] .lp-tap {
+    animation-name: lp-tap;
+  }
+  [data-loop-live] .lp-ripple {
+    animation-name: lp-ripple;
+    animation-timing-function: ease-out;
+  }
+  [data-loop-live] .lp-press {
+    animation-name: lp-press;
+  }
+  [data-loop-live] .lp-req {
+    animation-name: lp-req;
+  }
+  [data-loop-live] .lp-pop {
+    animation-name: lp-pop;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-loop-live] .lp-lean {
+    animation-name: lp-lean;
+  }
+  [data-loop-live] .lp-tick {
+    animation-name: lp-tick;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-loop-live] .lp-float {
+    animation-name: lp-float;
+    --t: 8s;
+  }
+  [data-loop-live] .lp-bar {
+    animation-name: lp-bar;
+    animation-timing-function: linear;
+  }
+
+  [data-loop-live] .lp-card {
+    animation-name: lp-card;
+  }
+  [data-loop-live] .lp-sheet {
+    animation-name: lp-sheet;
+  }
+  [data-loop-live] .lp-lines {
+    animation-name: lp-lines;
+  }
+  [data-loop-live] .lp-drop {
+    animation-name: lp-drop;
+    /* the same motion, shifted later by --sh (a negative delay of one full loop minus the shift) */
+    animation-delay: calc(var(--sh, 0s) - 11s);
+  }
+  [data-loop-live] .lp-bag {
+    animation-name: lp-bag;
+  }
+  [data-loop-live] .lp-spark {
+    animation-name: lp-spark;
+  }
+  [data-loop-live] .lp-driver {
+    animation-name: lp-driver;
+  }
+  [data-loop-live] .lp-chk {
+    animation-name: lp-chk;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-loop-live] .lp-reqcard {
+    animation-name: lp-reqcard;
+  }
+  [data-loop-live] .lp-wiggle {
+    animation-name: lp-wiggle;
+    --t: 1.1s;
+  }
+  [data-loop-live] .lp-map {
+    animation-name: lp-map;
+  }
+  [data-loop-live] .lp-draw1 {
+    animation-name: lp-draw1;
+  }
+  [data-loop-live] .lp-draw2 {
+    animation-name: lp-draw2;
+  }
+  [data-loop-live] .lp-pin {
+    animation-name: lp-pin;
+  }
+  [data-loop-live] .lp-bagmove {
+    animation-name: lp-bagmove;
+  }
+  [data-loop-live] .lp-shopchk {
+    animation-name: lp-shopchk;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-loop-live] .lp-homechk {
+    animation-name: lp-homechk;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-loop-live] .lp-pulse {
+    animation-name: lp-pulse;
+    --t: 1.6s;
+  }
+  [data-loop-live] .lp-base {
+    animation-name: lp-base;
+    animation-timing-function: ease-out;
+    --t: 1.8s;
+  }
+  [data-loop-live] .lp-halo {
+    animation-name: lp-halo;
+    --t: 1.4s;
+  }
+  [data-loop-live] .lp-tr-y {
+    animation-name: lp-tr-y;
+    animation-timing-function: linear;
+  }
+  [data-loop-live] .lp-tr-x {
+    animation-name: lp-tr-x;
+    animation-timing-function: linear;
+  }
+
+  /* Pause button, hidden tab or off-screen: everything stops. */
+  [data-loop-paused="true"] .lp {
+    animation-play-state: paused !important;
+  }
 }

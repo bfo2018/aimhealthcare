@@ -1,0 +1,54 @@
+---
+alwaysApply: true
+---
+
+You are a senior frontend engineer. Build a marketing website for "AIM", a healthcare platform, using Next.js (App Router) + TypeScript + Tailwind CSS + Framer Motion + lottie-react + shadcn/ui + lucide-react.
+
+## About AIM
+AIM is a healthcare platform with 7 services:
+1. Audio Consultation
+2. Video Consultation
+3. Home-Visit Consultation
+4. Nurse Consultation
+5. Physiotherapist
+6. Emergency
+7. Pharmacy (users place orders for medicines)
+
+AIM has 4 apps:
+1. Patient/Customer app
+2. Doctor/Partner app
+3. Pharmacy Shop app
+4. Driver app
+
+## Design direction
+- Modern CRM/SaaS-style look: white and soft gray surfaces, rounded-2xl cards, subtle shadows, gradient accents, generous spacing.
+- Primary color: calm medical teal/blue. Emergency: red. Success: green. Define all colors as CSS variables / Tailwind theme tokens so the brand can be changed in one place.
+- Font: Plus Jakarta Sans (via next/font).
+- Fully responsive (mobile first), light theme (dark mode optional later).
+
+## Motion rules
+- Use Framer Motion for: fade-and-rise on scroll (whileInView, once: true), staggered card grids, gentle hover lift, tab transitions, animated number counters.
+- Use Lottie for lightweight animated characters (doctor, nurse, physio, delivery driver, pharmacy). Load files from /public/lottie/. Lazy-load below-the-fold animations. Until real files are added, create a reusable <LottiePlayer> that shows a graceful placeholder if the file is missing.
+- Emergency button/card has a subtle pulsing red glow.
+- Respect prefers-reduced-motion everywhere (use Framer Motion's useReducedMotion).
+- Keep animations subtle and performant (animate only transform and opacity).
+
+## Architecture rules
+- Folder structure:
+  app/ (page.tsx, services/, apps/, pharmacy/, emergency/, about/, contact/)
+  components/sections/ (Hero, ServicesGrid, AppsTabs, HowItWorks, Stats, Testimonials, FAQ, CTA)
+  components/animations/ (LottiePlayer, FadeIn, StaggerGrid, CountUp)
+  components/layout/ (Navbar, Footer)
+  components/ui/ (shadcn)
+  lib/data.ts (ALL content: services, apps, stats, FAQs, testimonials)
+- All content must come from lib/data.ts, with typed interfaces. No hardcoded text in section components.
+- Use Server Components by default; add "use client" only where animation or interactivity needs it.
+- Use next/image, next/font, and per-page metadata (title, description, OpenGraph) for SEO. Add JSON-LD (MedicalOrganization) on the home page.
+- Clean, accessible code: semantic HTML, alt text, aria labels, keyboard-friendly tabs and accordions.
+
+## Working style
+- Build in phases. After each phase, make sure `npm run build` passes and summarize what you did.
+- Do not install unnecessary packages.
+- Do not invent real phone numbers, app store links, or statistics; use clearly marked placeholders in lib/data.ts.
+
+Confirm you understand, then wait for my phase instructions.

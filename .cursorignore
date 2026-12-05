@@ -1,0 +1,14 @@
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+biddingplatform.*.json
+*.sql
+*.bson
+*.dump
+dump/
+backups/
+secrets/
+**/secrets/
