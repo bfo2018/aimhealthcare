@@ -9,9 +9,12 @@ import {
   type Variants,
 } from "framer-motion";
 import Image from "next/image";
-import { Icon } from "@/components/Icon";
+import { Character } from "@/components/story/Character";
+import { At } from "@/components/story/fx";
+import { MUTE_2, RED } from "@/components/story/props";
 import type { AccentColor, BrandImage } from "@/lib/data";
 import type { IconName } from "@/lib/icons";
+import { Icon } from "@/components/Icon";
 import { cn } from "@/lib/utils";
 
 export interface HubNode {
@@ -24,6 +27,12 @@ export interface HubNode {
 
 /** Distance of the nodes from the centre, as a % of the container. */
 const RADIUS = 36;
+/**
+ * Radius of the centre customer badge (`size-[31%]` → 15.5). Used so AIM logos
+ * sit on the visible spoke between customer edge and service node, not flush
+ * against the customer circle.
+ */
+const CUSTOMER_R = 15.5;
 /** One revolution of the node ring is 120s (see `.hub-spin` in globals.css). */
 const TILT_DEGREES = 8;
 
@@ -33,19 +42,26 @@ const RINGS = [
   { scale: 2.9, delay: "-4.66s" },
 ] as const;
 
-function polar(index: number, count: number) {
+function polar(index: number, count: number, radius = RADIUS) {
   const angle = ((-90 + (index * 360) / count) * Math.PI) / 180;
   // Rounded so server and client markup always match exactly.
   return {
-    x: Number((50 + RADIUS * Math.cos(angle)).toFixed(3)),
-    y: Number((50 + RADIUS * Math.sin(angle)).toFixed(3)),
+    x: Number((50 + radius * Math.cos(angle)).toFixed(3)),
+    y: Number((50 + radius * Math.sin(angle)).toFixed(3)),
+    angleDeg: -90 + (index * 360) / count,
   };
 }
 
+/** Midpoint of the visible connector (customer edge → service node). */
+function spokeMid(index: number, count: number) {
+  return polar(index, count, CUSTOMER_R + (RADIUS - CUSTOMER_R) * 0.5);
+}
+
 /**
- * Hub-and-spoke overview of the services: the AIM logo in the centre, one
- * node per service on a slowly rotating ring, each joined to the hub by a
- * line along which "data" pulses travel. Nodes are links to their section.
+ * Hub-and-spoke overview of the services: a customer in the centre, one
+ * node per service on a slowly rotating ring, each joined by a line with an
+ * AIM badge at the midpoint. Data pulses travel customer → AIM → service.
+ * Nodes are links to their section.
  *
  * Only transform / opacity (and SVG pathLength) are animated. Idle motion
  * pauses off-screen, in hidden tabs and on hover/focus, and is replaced by a
@@ -54,11 +70,15 @@ function polar(index: number, count: number) {
 export function ServicesHub({
   nodes,
   label,
+  customerLabel,
+  connectsLabel,
   logo,
 }: {
   nodes: HubNode[];
   label: string;
-  /** Logo shown in the centre badge (white circle, so a light-background file). */
+  customerLabel: string;
+  connectsLabel: string;
+  /** AIM wordmark for the mid-line badges (navy on white; not the 24/7 icon). */
   logo: BrandImage;
 }) {
   const containerRef = useRef<HTMLElement>(null);
@@ -96,6 +116,20 @@ export function ServicesHub({
   const state = started ? "show" : "hide";
   const instant = reduceMotion ? { duration: 0 } : null;
   const count = nodes.length;
+  const storyLive = !reduceMotion;
+  const storyPaused = reduceMotion || !onScreen || tabHidden;
+
+  const activeIndex = active ? nodes.findIndex((n) => n.id === active) : -1;
+  // Small body turn toward the hovered node's base polar side; phone also tilts.
+  const lookDeg =
+    !reduceMotion && activeIndex >= 0
+      ? Number(
+          (
+            Math.cos((polar(activeIndex, count).angleDeg * Math.PI) / 180) * 7
+          ).toFixed(2),
+        )
+      : 0;
+  const phoneTilt = !reduceMotion && active ? -14 : -8;
 
   const badgeVariants: Variants = {
     hide: { scale: 0.6, opacity: 0 },
@@ -146,11 +180,12 @@ export function ServicesHub({
       data-hub-hover={active ? "true" : "false"}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
-      // Sized from the viewport height (navbar + compact heading above), capped
-      // at 720px and the page width. It never goes below 17rem (272px), which
-      // still fits a 320px phone inside the page padding.
-      className="@container relative mx-auto block aspect-square w-[min(100%,720px,max(17rem,calc(100svh-14rem)))] [@media(max-height:620px)]:w-[min(100%,720px,max(17rem,calc(100svh-13rem)))] [perspective:1100px]"
+      // Sized from the viewport (larger beside split hero copy). Cap at 800px;
+      // never below 18rem so nodes stay readable on small phones.
+      className="@container relative mx-auto block aspect-square w-[min(100%,800px,max(18rem,calc(100svh-9rem)))] [@media(max-height:620px)]:w-[min(100%,800px,max(17rem,calc(100svh-8rem)))] [perspective:1100px]"
     >
+      <span className="sr-only">{connectsLabel}</span>
+
       {/* Soft radial glow in the primary colour (no blur filter). */}
       <div
         aria-hidden="true"
@@ -180,7 +215,7 @@ export function ServicesHub({
           ))}
         </motion.div>
 
-        {/* Rotating ring: connection lines, pulses and nodes turn together. */}
+        {/* Rotating ring: connection lines, pulses, AIM badges and nodes. */}
         <div className="hub-spin absolute inset-0">
           <svg
             aria-hidden="true"
@@ -200,7 +235,9 @@ export function ServicesHub({
             />
             {nodes.map((node, i) => {
               const { x, y } = polar(i, count);
+              const mid = spokeMid(i, count);
               const d = `M50 50 L${x} ${y}`;
+              const isActive = active === node.id;
               return (
                 <g key={node.id} data-accent={node.accent}>
                   <motion.path
@@ -208,20 +245,21 @@ export function ServicesHub({
                     fill="none"
                     strokeWidth={0.35}
                     strokeLinecap="round"
-                    strokeOpacity={0.3}
+                    strokeOpacity={isActive ? 0.55 : 0.3}
                     style={{ stroke: "var(--tone)" }}
                     custom={i}
                     initial="hide"
                     animate={state}
                     variants={lineVariants}
+                    className="transition-[stroke-opacity] duration-200"
                   />
                   <path
                     d={d}
                     fill="none"
-                    strokeWidth={0.6}
+                    strokeWidth={0.7}
                     strokeLinecap="round"
                     className="transition-opacity duration-200"
-                    opacity={active === node.id ? 1 : 0}
+                    opacity={isActive ? 1 : 0}
                     style={{ stroke: "var(--tone)" }}
                   />
                   {introDone && (
@@ -231,6 +269,8 @@ export function ServicesHub({
                         {
                           "--dx": x - 50,
                           "--dy": y - 50,
+                          "--mx": mid.x - 50,
+                          "--my": mid.y - 50,
                           "--pd": `${(i * 7) / count}s`,
                         } as CSSProperties
                       }
@@ -254,6 +294,48 @@ export function ServicesHub({
               );
             })}
           </svg>
+
+          {/* AIM badges at the midpoint of each visible spoke (customer → service). */}
+          <ul className="pointer-events-none absolute inset-0 m-0 hidden list-none p-0 sm:block" aria-hidden="true">
+            {nodes.map((node, i) => {
+              const { x: mx, y: my } = spokeMid(i, count);
+              const isActive = active === node.id;
+              return (
+                <li
+                  key={`aim-${node.id}`}
+                  data-accent={node.accent}
+                  className={cn(
+                    "absolute -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-200",
+                    isActive ? "z-20" : "z-10",
+                    active && !isActive && "opacity-45",
+                  )}
+                  style={{ left: `${mx}%`, top: `${my}%` }}
+                >
+                  <div className="hub-counter">
+                    <motion.div
+                      custom={i}
+                      initial="hide"
+                      animate={state}
+                      variants={badgeVariants}
+                      className={cn(
+                        "flex size-7 items-center justify-center rounded-full border border-border bg-white shadow-soft transition-transform duration-200 sm:size-[38px]",
+                        isActive && "scale-110",
+                      )}
+                    >
+                      <Image
+                        src={logo.src}
+                        alt=""
+                        width={logo.width}
+                        height={logo.height}
+                        sizes="38px"
+                        className="h-auto w-[72%]"
+                      />
+                    </motion.div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
 
           <ul className="absolute inset-0 m-0 list-none p-0">
             {nodes.map((node, i) => {
@@ -297,7 +379,7 @@ export function ServicesHub({
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "flex size-11 shrink-0 items-center justify-center rounded-full bg-tone text-tone-on shadow-soft @[36rem]:size-9",
+                            "flex size-11 shrink-0 items-center justify-center rounded-full bg-tone-solid text-tone-on shadow-soft @[36rem]:size-9",
                             node.accent === "emergency" && "emergency-pulse",
                           )}
                         >
@@ -329,26 +411,92 @@ export function ServicesHub({
           </ul>
         </div>
 
-        {/* Centre badge: glass circle with a gradient border. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 z-20 size-[27%] -translate-x-1/2 -translate-y-1/2"
-        >
+        {/* Centre: customer with phone in a soft white circular badge. */}
+        <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 size-[31%] -translate-x-1/2 -translate-y-1/2">
+          <span className="sr-only">{customerLabel}</span>
           <motion.div
             initial="hide"
             animate={state}
             variants={badgeVariants}
             className="size-full rounded-full bg-linear-to-br from-primary via-primary-to to-primary/30 p-[2.5px] shadow-lift"
           >
-            <div className="flex size-full items-center justify-center rounded-full bg-white">
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                width={logo.width}
-                height={logo.height}
-                sizes="(min-width: 640px) 160px, 80px"
-                className="h-auto w-[80%]"
-              />
+            <div className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-white">
+              <motion.div
+                className="size-[92%]"
+                animate={reduceMotion ? undefined : { rotate: lookDeg }}
+                transition={{ type: "spring", stiffness: 220, damping: 22 }}
+              >
+                <svg
+                  viewBox="8 4 104 148"
+                  className="size-full"
+                  aria-hidden="true"
+                  focusable="false"
+                  data-story=""
+                  data-story-live={storyLive ? "" : undefined}
+                  data-story-paused={storyPaused ? "true" : undefined}
+                >
+                  <Character role="patient" pose="phone" x={0} y={6} s={0.98}>
+                    <At x={90} y={118} r={phoneTilt}>
+                      <rect
+                        x="-15"
+                        y="-26"
+                        width="30"
+                        height="52"
+                        rx="6"
+                        fill="#2B2F3A"
+                      />
+                      <rect
+                        x="-12"
+                        y="-23"
+                        width="24"
+                        height="46"
+                        rx="4"
+                        fill="#fff"
+                      />
+                      <rect
+                        x="-12"
+                        y="-23"
+                        width="24"
+                        height="46"
+                        rx="4"
+                        className="hub-screen-glow"
+                        fill="#5B9FD4"
+                      />
+                      <circle cx="0" cy="-18" r="1.6" fill="#2B2F3A" opacity={0.5} />
+                      <rect
+                        x="-7"
+                        y="-8"
+                        width="14"
+                        height="2.2"
+                        rx="1"
+                        fill={MUTE_2}
+                      />
+                      <rect
+                        x="-7"
+                        y="-2"
+                        width="10"
+                        height="2.2"
+                        rx="1"
+                        fill={MUTE_2}
+                      />
+                      <g className="hub-notif">
+                        <circle
+                          cx="12"
+                          cy="-20"
+                          r="5"
+                          fill={RED}
+                          stroke="#fff"
+                          strokeWidth="1.4"
+                        />
+                        <path
+                          d="M12 -22.1c.55-.85 1.85-.25 1.25.9L12 -17.2l-1.25-3.4c-.6-1.15.7-1.75 1.25-.9z"
+                          fill="#fff"
+                        />
+                      </g>
+                    </At>
+                  </Character>
+                </svg>
+              </motion.div>
             </div>
           </motion.div>
         </div>

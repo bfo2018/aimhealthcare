@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * Status meaning is carried by TEXT and an ICON as well as colour:
- * Available = green, Auction scheduled = amber, Live = blue (pulsing dot),
- * Sold = grey. The pulse is CSS (opacity + transform) and is switched off by
- * the global prefers-reduced-motion rule and `motion-safe:`.
+ * Available = green, Auction scheduled = yellow (home-visit tone), Live = blue
+ * (physio tone, pulsing dot), Sold = grey. The pulse is CSS (opacity +
+ * transform) and is switched off by prefers-reduced-motion / `motion-safe:`.
  */
 const accents: Record<PublicStatus, AccentColor | undefined> = {
   available: "success",
-  scheduled: "amber",
-  live: "sky",
+  scheduled: "home-visit",
+  live: "physio",
   sold: undefined,
 };
 

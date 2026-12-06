@@ -210,9 +210,15 @@ Source of the facts: `docs/content-audit/03-doctor-partner-app.md`. All copy liv
 
 ### J1. The partner app's name
 
-1. **What is the partner app called?** Set to **"Healthcare Partner"** (`partnerApp.name` in `siteConfig`, `lib/data.ts`), so the pages now say "Download the Healthcare Partner app". The rest of the site still calls the same app **"AIM Doctor"** (`/apps`, the footer's Apps column, the home page apps tabs, the home FAQ), and the code audit found legacy names inside the app itself (`Ionic App`, "Health app"). Should the site use "Healthcare Partner" everywhere, or keep "AIM Doctor" for the app list?
-   - **Names to confirm:** the **shop app name** (currently "AIM Pharmacy Shop") and the **driver app name** (currently "AIM Driver"). Please give the final public names.
-2. **Download buttons.** The store links are still the existing `null` placeholders on the Doctor app entry, so the "Download the AIM Partner app" buttons are inert and show "Coming soon". No store name appears on these pages. Add the real links in `lib/data.ts` (`apps`, id `doctor`) to activate them.
+1. **What is the partner app called?** **Resolved (client decision).** Official public names are now:
+   - **AIM Patient App** — Patient, Receptionist, Agency Owner, Agency Ambulance Driver, Hospital Ambulance Driver
+   - **AIM Practitioner App** — Doctor, Nurse, Physiotherapist (`partnerApp.name` and `apps` id `doctor`)
+   - **AIM Pharmacy App** — Pharmacist (`joinApps.shop` and `apps` id `pharmacy-shop`)
+   - **AIM Driver App** — Pharmacy Delivery Driver (`joinApps.driver` and `apps` id `driver`)
+   AIM is one platform with four apps. Device names (Healthcare, Healthcare Partner, Shopkeeper) are not used on the site.
+2. **Download buttons.** The store links are still the existing `null` placeholders on the Practitioner app entry, so the "Download the AIM Practitioner App" buttons are inert and show "Coming soon". No store name appears on these pages. Add the real links in `lib/data.ts` (`apps`, id `doctor`) to activate them.
+
+**Open (new):** Roles in the AIM Patient App (Receptionist, Agency Owner, Agency and Hospital Ambulance Driver) are named on the website but not audited in detail. Confirm before describing their features.
 
 ### J2. Claims used, and how close they are to the audit
 
@@ -247,8 +253,8 @@ Source of the facts: `docs/content-audit/04-pharmacy-shop-app.md` and `05-driver
 
 ### J4. App names to confirm (placeholders)
 
-1. **Shop app name: "AIM Shop".** Used as "Download the AIM Shop app" on `/join/pharmacy`. The rest of the site still says "AIM Pharmacy Shop" (`/apps`, footer, home page). Please give the final public name. It is set once in `joinApps` (`lib/join-content.ts`).
-2. **Driver app name: "AIM Driver".** Used as "AIM Driver app" on `/join/driver`. Please confirm the final public name (same place).
+1. **Pharmacy app name.** **Resolved (client decision):** **AIM Pharmacy App** (`joinApps.shop` and `apps` id `pharmacy-shop`).
+2. **Driver app name.** **Resolved (client decision):** **AIM Driver App** (`joinApps.driver` and `apps` id `driver`). Pharmacy delivery drivers only; ambulance drivers use the AIM Patient App.
 3. **Download buttons.** Both use the existing `null` store-link placeholders on the `pharmacy-shop` and `driver` entries in `lib/data.ts`, so both are inert and show "Coming soon". Add the real links there to activate them. No store is named.
 
 ### J5. Pharmacy shop owners (`/join/pharmacy`)
@@ -292,3 +298,23 @@ Source of the facts: `docs/content-audit/04-pharmacy-shop-app.md` and `05-driver
 8. **Consent line.** The checkbox says "I agree that AIM may contact me about these zones and upcoming auctions". Please confirm the wording.
 9. **Success message.** "Our team will contact you about the next steps and the auction dates for these zones." No date or outcome is promised.
 10. **Spam protection.** A hidden field, a 3 second minimum and a limit of 5 submissions per IP per 10 minutes. A captcha such as Cloudflare Turnstile is recommended before heavy promotion.
+
+---
+
+## Screenshots on the marketing site
+
+See also `docs/SCREENSHOTS.md`.
+
+1. **Screenshots show sample doctor fees; confirm this is acceptable.**
+2. **Personal Consultation (clinic) is in the app but not on the website.**
+
+### Visible in screenshots, approved by owner
+
+| Screen | Still visible (not blurred) |
+| --- | --- |
+| `patient-emergency` | "Available 24/7 with trained paramedic staff on board"; "Premium service" |
+| `patient-pharmacy` | Real-looking shop names; delivery charges; delivery time estimates (e.g. "< 27 min") |
+| `patient-home` | "Aim AI" button; user name |
+| `practitioner-nurse-home` | Sample appointment types and durations |
+
+Website copy was **not** changed to match these in-app lines.

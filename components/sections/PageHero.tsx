@@ -13,6 +13,8 @@ export function PageHero({
   icon,
   accent,
   compact = false,
+  /** Text left, children right from `lg` up (stacks on small screens). */
+  split = false,
   children,
 }: {
   intro: PageIntro;
@@ -23,7 +25,8 @@ export function PageHero({
   accent?: AccentColor;
   /** Tighter spacing, for pages whose main visual should be seen first. */
   compact?: boolean;
-  /** Actions or extra content shown below the description. */
+  split?: boolean;
+  /** Actions or extra content shown below the description (or beside it when `split`). */
   children?: ReactNode;
 }) {
   const emergency = tone === "emergency";
@@ -51,15 +54,29 @@ export function PageHero({
 
       <div
         className={cn(
-          "layout-container relative text-center",
-          compact ? "py-6 sm:py-8" : "py-16 sm:py-24",
+          "layout-container relative",
+          split
+            ? cn(
+                "grid items-center gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10 xl:gap-14",
+                compact ? "py-8 sm:py-10 lg:py-12" : "py-16 sm:py-24",
+              )
+            : cn(
+                "text-center",
+                compact ? "py-6 sm:py-8" : "py-16 sm:py-24",
+              ),
         )}
       >
-        <FadeIn eager className="mx-auto max-w-3xl">
+        <FadeIn
+          eager
+          className={cn(
+            split ? "max-w-xl text-center lg:text-left" : "mx-auto max-w-3xl",
+          )}
+        >
           {icon && (
             <span
               className={cn(
-                "mx-auto mb-6 flex size-14 items-center justify-center rounded-2xl",
+                "mb-6 flex size-14 items-center justify-center rounded-2xl",
+                split ? "mx-auto lg:mx-0" : "mx-auto",
                 emergency
                   ? "emergency-pulse bg-white text-emergency [--pulse-color:white]"
                   : "bg-tone-soft text-tone-ink",
@@ -83,7 +100,9 @@ export function PageHero({
             className={cn(
               "font-extrabold leading-[1.1]",
               compact
-                ? "mt-3 text-3xl sm:text-4xl"
+                ? split
+                  ? "mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
+                  : "mt-3 text-3xl sm:text-4xl"
                 : "mt-5 text-4xl sm:text-5xl",
             )}
           >
@@ -91,7 +110,11 @@ export function PageHero({
           </h1>
           <p
             className={cn(
-              compact ? "mt-3 [@media(max-height:620px)]:hidden" : "mt-5",
+              compact
+                ? split
+                  ? "mt-4"
+                  : "mt-3 [@media(max-height:620px)]:hidden"
+                : "mt-5",
               "text-base leading-relaxed sm:text-lg",
               emergency ? "text-white/90" : "text-muted-foreground",
             )}
@@ -101,7 +124,17 @@ export function PageHero({
         </FadeIn>
 
         {children && (
-          <FadeIn eager delay={0.15} className={compact ? "mt-4" : "mt-9"}>
+          <FadeIn
+            eager
+            delay={0.15}
+            className={cn(
+              split
+                ? "flex justify-center lg:justify-end"
+                : compact
+                  ? "mt-4"
+                  : "mt-9",
+            )}
+          >
             {children}
           </FadeIn>
         )}

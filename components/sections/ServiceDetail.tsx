@@ -1,18 +1,15 @@
-import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { Icon } from "@/components/Icon";
-import { ServiceStory } from "@/components/sections/ServiceStory";
-import { StoryPoster } from "@/components/story/StoryPoster";
-import { Button } from "@/components/ui/button";
+import { ServiceStoryDialog } from "@/components/sections/ServiceStoryDialog";
 import { servicesPage, type Service } from "@/lib/data";
 import { getStorySteps } from "@/lib/service-stories";
 import { cn } from "@/lib/utils";
 
 /**
  * Full detail block for one service on /services. Alternates sides by index.
- * Top row: what the service is (text, then features and "best for"). Below it:
- * the animated story (scene + the "How it works" steps).
+ * Top row: what the service is, how AIM helps, and the main selling point,
+ * beside How it works and Key benefits. The animated story opens in a dialog.
  */
 export function ServiceDetail({
   service,
@@ -22,9 +19,9 @@ export function ServiceDetail({
   index: number;
 }) {
   const headingId = `${service.id}-heading`;
+  const sellingPointId = `${service.id}-selling-point`;
   const emergency = service.accent === "emergency";
   const flipped = index % 2 === 1;
-  const cta = service.cta ?? servicesPage.downloadCta;
   const steps = getStorySteps(service.id, service.steps);
 
   return (
@@ -63,19 +60,30 @@ export function ServiceDetail({
               {service.overview}
             </p>
 
-            <Button
-              asChild
-              size="lg"
+            <h3 className="mt-6 text-sm font-bold">
+              {servicesPage.howAimHelpsHeading}
+            </h3>
+            <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+              {service.howAimHelps}
+            </p>
+
+            <aside
+              aria-labelledby={sellingPointId}
               className={cn(
-                "mt-8 h-12 rounded-full px-7 text-sm font-semibold shadow-soft hover:brightness-110",
-                "bg-tone-solid text-tone-on",
+                "mt-6 rounded-2xl border border-tone/25 bg-tone-soft/60 p-4 sm:p-5",
+                emergency && "border-emergency/30 bg-white/70",
               )}
             >
-              <Link href={cta.href}>
-                {cta.label}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
+              <p
+                id={sellingPointId}
+                className="text-xs font-bold tracking-wide text-tone-ink uppercase"
+              >
+                {servicesPage.sellingPointHeading}
+              </p>
+              <p className="mt-2 text-base font-semibold leading-snug text-foreground sm:text-lg">
+                {service.sellingPoint}
+              </p>
+            </aside>
           </FadeIn>
 
           <FadeIn
@@ -84,7 +92,33 @@ export function ServiceDetail({
             className={flipped ? "lg:order-1" : "lg:order-2"}
           >
             <div className="rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-8">
-              <h3 className="text-sm font-bold">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-bold">
+                  {servicesPage.stepsHeading}
+                </h3>
+                <ServiceStoryDialog
+                  serviceId={service.id}
+                  serviceTitle={service.title}
+                  accent={service.accent}
+                  steps={steps}
+                  emergency={emergency}
+                />
+              </div>
+              <ol className="mt-3 grid gap-2.5">
+                {service.steps.map((step, stepIndex) => (
+                  <li key={step} className="flex items-start gap-2.5 text-sm">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-tone-soft text-[11px] font-bold text-tone-ink"
+                    >
+                      {stepIndex + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+
+              <h3 className="mt-7 text-sm font-bold">
                 {servicesPage.featuresHeading}
               </h3>
               <ul className="mt-3 grid gap-2.5">
@@ -98,36 +132,9 @@ export function ServiceDetail({
                   </li>
                 ))}
               </ul>
-
-              <h3 className="mt-7 text-sm font-bold">
-                {servicesPage.bestForHeading}
-              </h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {service.bestFor.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full bg-tone-soft px-3 py-1.5 text-xs font-semibold text-tone-ink"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
             </div>
           </FadeIn>
         </div>
-
-        <FadeIn className="mt-10 sm:mt-14" delay={0.05}>
-          <div className={cn(emergency && "emergency-glow rounded-3xl")}>
-            <ServiceStory
-              serviceId={service.id}
-              steps={steps}
-              heading={servicesPage.stepsHeading}
-              flipped={flipped}
-            >
-              <StoryPoster serviceId={service.id} />
-            </ServiceStory>
-          </div>
-        </FadeIn>
       </div>
     </section>
   );

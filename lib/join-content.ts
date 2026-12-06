@@ -14,8 +14,8 @@
  *  - prescriptions: "write prescriptions in the app", for doctors only.
  *
  * `{app}` is replaced with `siteConfig.partnerApp.name` (see `fillApp`), so
- * the partner app's name is defined in one place. Open wording questions are
- * listed in docs/owner-confirmation.md.
+ * the AIM Practitioner App name is defined in one place. Content rules live in
+ * docs/CONTENT_GUIDELINES.md.
  *
  * Only TYPE imports from `@/lib/data` are allowed here: `lib/data.ts` imports
  * the nav and footer links below, so a runtime import would be circular.
@@ -48,9 +48,9 @@ export const joinPharmacyHref = "/join/pharmacy";
 export const joinDriverHref = "/join/driver";
 
 /**
- * The shop and driver apps. The names are PLACEHOLDERS (docs/owner-confirmation.md,
- * J4). The store links are the existing `null` placeholders on the matching
- * entries in `lib/data.ts` (`pharmacy-shop`, `driver`).
+ * Official Pharmacy and Driver app names. Must match `apps` in `lib/data.ts`
+ * (`pharmacy-shop`, `driver`). Store links are the existing `null` placeholders
+ * on those entries.
  */
 export const joinApps: Record<
   "shop" | "driver",
@@ -58,13 +58,13 @@ export const joinApps: Record<
 > = {
   shop: {
     id: "pharmacy-shop",
-    name: "AIM Shop",
-    downloadLabel: "Download the AIM Shop app",
+    name: "AIM Pharmacy App",
+    downloadLabel: "Download the AIM Pharmacy App",
   },
   driver: {
     id: "driver",
-    name: "AIM Driver",
-    downloadLabel: "AIM Driver app",
+    name: "AIM Driver App",
+    downloadLabel: "AIM Driver App",
   },
 };
 
@@ -72,9 +72,11 @@ export const joinApps: Record<
 export const joinFooter: { heading: string; links: NavLink[] } = {
   heading: "Join",
   links: [
-    { label: "Healthcare partner", href: joinDoctorHref },
-    { label: "Pharmacy shop owner", href: joinPharmacyHref },
-    { label: "Delivery partner", href: joinDriverHref },
+    {
+      label: "Practitioner (Doctor, Nurse, Physiotherapist)",
+      href: joinDoctorHref,
+    },
+    { label: "Pharmacist", href: joinPharmacyHref },
     { label: "Franchise partner", href: "/franchise" },
   ],
 };
@@ -83,27 +85,27 @@ export const joinBreadcrumbs = {
   home: { name: "Home", href: "/" } satisfies BreadcrumbItem,
   join: { name: "Join AIM", href: "/join" } satisfies BreadcrumbItem,
   doctor: {
-    name: "Healthcare partner",
+    name: "Practitioner (Doctor, Nurse, Physiotherapist)",
     href: joinDoctorHref,
   } satisfies BreadcrumbItem,
   pharmacy: {
-    name: "Pharmacy shop owner",
+    name: "Pharmacist",
     href: joinPharmacyHref,
   } satisfies BreadcrumbItem,
   driver: {
-    name: "Delivery partner",
+    name: "Pharmacy delivery driver",
     href: joinDriverHref,
   } satisfies BreadcrumbItem,
 };
 
 /**
  * The download call to action. The store links are the existing placeholders
- * on the Doctor app entry in `lib/data.ts`; until a real link exists the
- * button is inert and says so. No store is ever named.
+ * on the AIM Practitioner App entry in `lib/data.ts`; until a real link exists
+ * the button is inert and says so. No store is ever named.
  */
 export const joinDownload = {
-  /** `{app}` */
-  label: "Download the {app} app",
+  /** `{app}` is the full official app name (already includes "App"). */
+  label: "Download the {app}",
   /** Shown on the inert button while there is no store link yet. */
   comingSoon: "Coming soon",
   /** Where the button goes when more than one store link exists. */
@@ -142,7 +144,7 @@ export const joinHub: JoinHubContent = {
   meta: {
     title: "Join AIM",
     description:
-      "Join AIM as a healthcare partner (doctor, nurse or physiotherapist), a pharmacy shop owner or a franchise partner. Delivery partners join by invitation.",
+      "Join AIM as a practitioner (doctor, nurse or physiotherapist), a pharmacist or a franchise partner. Pharmacy delivery drivers join by invitation.",
   },
   headingId: "join-hub-heading",
   headline: "Join AIM",
@@ -154,15 +156,15 @@ export const joinHub: JoinHubContent = {
       enabled: true,
       icon: "Stethoscope",
       accent: "primary",
-      title: "Healthcare partner",
+      title: "Practitioner (Doctor, Nurse, Physiotherapist)",
       description: "For doctors, nurses and physiotherapists.",
-      cta: { label: "Join as a healthcare partner", href: joinDoctorHref },
+      cta: { label: "Join as a practitioner", href: joinDoctorHref },
     },
     {
       id: "franchise",
       enabled: true,
       icon: "MapPinned",
-      accent: "sky",
+      accent: "primary",
       title: "Franchise partner",
       description: "Bid for a zone and run AIM in your area.",
       cta: { label: "Explore the franchise", href: "/franchise" },
@@ -172,16 +174,17 @@ export const joinHub: JoinHubContent = {
       enabled: true,
       icon: "Store",
       accent: "success",
-      title: "Pharmacy shop owner",
-      description: "Receive medicine orders and hand them to AIM drivers.",
-      cta: { label: "Join as a pharmacy shop", href: joinPharmacyHref },
+      title: "Pharmacist",
+      description:
+        "Receive medicine orders and hand them to pharmacy delivery drivers.",
+      cta: { label: "Join as a pharmacist", href: joinPharmacyHref },
     },
     {
       id: "driver",
       enabled: true,
       icon: "Truck",
-      accent: "amber",
-      title: "Delivery partner",
+      accent: "physio",
+      title: "Pharmacy delivery driver",
       description: "Driver accounts are set up by AIM.",
       tag: "By invitation",
       cta: { label: "See how it works", href: joinDriverHref },
@@ -263,17 +266,17 @@ const documents = [
 
 export const joinDoctorPage: JoinDoctorPageContent = {
   meta: {
-    title: "Join AIM as a healthcare partner",
+    title: "Join AIM as a practitioner",
     description:
-      "Doctors, nurses and physiotherapists can join AIM. Download the {app} app, complete your profile and go online once AIM has reviewed it.",
+      "Doctors, nurses and physiotherapists can join AIM. Download the {app}, complete your profile and go online once AIM has reviewed it.",
   },
   hero: {
     headingId: "join-doctor-hero-heading",
-    badge: "For healthcare partners",
+    badge: "For practitioners",
     headline: "Join AIM as a",
-    headlineHighlight: "healthcare partner",
+    headlineHighlight: "Practitioner (Doctor, Nurse, Physiotherapist)",
     subheading:
-      "Doctors, nurses and physiotherapists use one app to go online and receive patient requests.",
+      "Doctors, nurses and physiotherapists use the AIM Practitioner App to go online and receive patient requests.",
     secondaryCta: { label: "See how to join", href: "#how-to-join" },
     illustrationLabel:
       "A doctor's phone rings with a patient request. The doctor accepts it and a checkmark appears.",
@@ -287,7 +290,7 @@ export const joinDoctorPage: JoinDoctorPageContent = {
       title: "What you can do in the app",
       description: "Pick your role to see what the app offers and what to have ready.",
     },
-    tabListLabel: "Partner role",
+    tabListLabel: "Practitioner role",
     canDoHeading: "What you can do",
     documentsHeading: "Documents you need",
     documentsNote: "The app shows exactly what is needed for your role.",
@@ -369,13 +372,13 @@ export const joinDoctorPage: JoinDoctorPageContent = {
     },
     sectionId: "how-to-join",
     stepLabel: "Step",
-    timelineLabel: "How to join AIM as a healthcare partner",
+    timelineLabel: "How to join AIM as a practitioner",
     steps: [
       {
         id: "register",
         icon: "Download",
         title: "Download the app and register with your mobile number",
-        description: "Open the {app} app and sign up.",
+        description: "Open the {app} and sign up.",
       },
       {
         id: "profile",
@@ -394,7 +397,8 @@ export const joinDoctorPage: JoinDoctorPageContent = {
         id: "review",
         icon: "ClipboardList",
         title: "AIM reviews your profile",
-        description: "AIM reviews every profile before a partner can go online.",
+        description:
+          "AIM reviews every profile before a practitioner can go online.",
       },
       {
         id: "online",
@@ -408,7 +412,7 @@ export const joinDoctorPage: JoinDoctorPageContent = {
     id: "join-faq",
     eyebrow: "FAQ",
     title: "Common questions",
-    description: "Short answers about joining as a healthcare partner.",
+    description: "Short answers about joining as a practitioner.",
     contactPrompt: "Still have a question?",
     contactCta: { label: "Contact us", href: "/contact" },
     items: [
@@ -416,7 +420,7 @@ export const joinDoctorPage: JoinDoctorPageContent = {
         id: "who-can-join",
         question: "Who can join?",
         answer:
-          "Doctors, nurses and physiotherapists can register in the {app} app. You will need your qualification certificates and your council registration details.",
+          "Doctors, nurses and physiotherapists can register in the {app}. You will need your qualification certificates and your council registration details.",
       },
       {
         id: "documents",
@@ -440,7 +444,7 @@ export const joinDoctorPage: JoinDoctorPageContent = {
         id: "after-submit",
         question: "What happens after I submit my profile?",
         answer:
-          "AIM reviews every profile before a partner can go online. Once that is done, you can switch on the services you offer.",
+          "AIM reviews every profile before a practitioner can go online. Once that is done, you can switch on the services you offer.",
       },
       {
         id: "support",
@@ -453,7 +457,7 @@ export const joinDoctorPage: JoinDoctorPageContent = {
   finalCta: {
     headingId: "join-cta-heading",
     title: "Ready to join AIM?",
-    description: "Download the {app} app and register with your mobile number.",
+    description: "Download the {app} and register with your mobile number.",
     contact: { label: "Questions? Contact us", href: "/contact" },
   },
 };
@@ -477,8 +481,8 @@ export function resolveJoinFaq(appName: string): FaqContent {
  * 05-driver-app.md. Extra rules for these two pages: no commission, fee,
  * payout-limit, timing or earnings claims; no OTP or PIN digit counts; no GST,
  * own-delivery, chat or AI wording; no store names. The driver page is an
- * information page for invited drivers: no application, no "register".
- * Wording questions are in docs/owner-confirmation.md (J4, J5).
+ * information page for invited pharmacy delivery drivers: no application,
+ * no "register". See docs/CONTENT_GUIDELINES.md.
  * ----------------------------------------------------------------------- */
 
 type JoinHero = JoinDoctorPageContent["hero"];
@@ -506,19 +510,19 @@ export interface JoinPharmacyPageContent {
 
 export const joinPharmacyPage: JoinPharmacyPageContent = {
   meta: {
-    title: "Join AIM as a pharmacy shop owner",
-    description: `Pharmacy shop owners can join AIM. Download the ${joinApps.shop.name} app, add your shop and licence details, and go online once AIM has reviewed your profile.`,
+    title: "Join AIM as a pharmacist",
+    description: `Pharmacists can join AIM. Download the ${joinApps.shop.name}, add your pharmacy and licence details, and go online once AIM has reviewed your profile.`,
   },
   hero: {
     headingId: "join-pharmacy-hero-heading",
-    badge: "For pharmacy shop owners",
+    badge: "For pharmacists",
     headline: "Join AIM as a",
-    headlineHighlight: "pharmacy shop owner",
+    headlineHighlight: "pharmacist",
     subheading:
-      "Receive medicine orders in one app and hand them to AIM drivers for delivery.",
+      "Receive medicine orders in the AIM Pharmacy App and hand them to pharmacy delivery drivers.",
     secondaryCta: { label: "See how to join", href: "#how-to-join" },
     illustrationLabel:
-      "An order arrives on the pharmacist's phone. The pharmacist accepts it and prepares the bag, and a delivery driver picks it up.",
+      "An order arrives on the pharmacist's phone. The pharmacist accepts it and prepares the bag, and a pharmacy delivery driver picks it up.",
     illustrationPause: "Pause animation",
     illustrationPlay: "Play animation",
   },
@@ -526,20 +530,21 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
     intro: {
       headingId: "join-eligibility-heading",
       eyebrow: "Who can join",
-      title: "Made for shop owners",
-      description: "Owners register the shop. Staff are added by the owner.",
+      title: "Made for pharmacists",
+      description:
+        "Pharmacists register the pharmacy. Staff are added by the pharmacist.",
     },
     whoHeading: "Who can join",
     who: [
-      "Pharmacy shop owners register the shop in the app",
-      "Staff are added by the owner in the app, each with their own access",
+      "Pharmacists register the pharmacy in the app",
+      "Staff are added by the pharmacist in the app, each with their own access",
     ],
     documentsHeading: "Documents you need",
     documents: [
       "Owner photo and government ID",
-      "Shop name, photo and registration proof",
+      "Pharmacy name, photo and registration proof",
       "Pharmacy licence number, expiry date, issuing authority and certificate",
-      "Shop address with a map pin",
+      "Pharmacy address with a map pin",
       "Weekly opening hours and holidays",
       "Bank account or UPI for payouts",
     ],
@@ -549,14 +554,14 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
     intro: {
       headingId: "join-benefits-heading",
       eyebrow: "Why AIM",
-      title: "Run your shop orders from one app",
+      title: "Run your pharmacy orders from one app",
     },
     items: [
       {
         icon: "Truck",
         title: "No delivery fleet needed",
         description:
-          "AIM drivers deliver your orders. A handover code is used at pickup.",
+          "Pharmacy delivery drivers deliver your orders. A handover code is used at pickup.",
       },
       {
         icon: "FileText",
@@ -581,7 +586,7 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
       },
       {
         icon: "Wallet",
-        title: "A shop wallet",
+        title: "A pharmacy wallet",
         description: "Withdraw to your bank account or UPI.",
       },
       {
@@ -599,37 +604,39 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
     },
     sectionId: "how-to-join",
     stepLabel: "Step",
-    timelineLabel: "How to join AIM as a pharmacy shop owner",
+    timelineLabel: "How to join AIM as a pharmacist",
     steps: [
       {
         id: "register",
         icon: "Download",
-        title: "Download the app and register as a shop owner",
-        description: `Open the ${joinApps.shop.name} app and sign up.`,
+        title: "Download the app and register as a pharmacist",
+        description: `Open the ${joinApps.shop.name} and sign up.`,
       },
       {
         id: "shop",
         icon: "FileText",
-        title: "Add your shop and licence details",
+        title: "Add your pharmacy and licence details",
         description: "Upload your documents. The app shows what is still missing.",
       },
       {
         id: "address-hours",
         icon: "MapPinned",
         title: "Set your address and opening hours",
-        description: "Pin your shop on the map, then set your weekly hours and holidays.",
+        description:
+          "Pin your pharmacy on the map, then set your weekly hours and holidays.",
       },
       {
         id: "review",
         icon: "ClipboardList",
         title: "AIM reviews your profile",
-        description: "AIM reviews every profile before a shop can go online.",
+        description:
+          "AIM reviews every profile before a pharmacy can go online.",
       },
       {
         id: "online",
         icon: "Power",
         title: "Go online and receive orders",
-        description: "Switch your shop online. Orders arrive in the app.",
+        description: "Switch your pharmacy online. Orders arrive in the app.",
       },
     ],
   },
@@ -637,26 +644,26 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
     id: "join-faq",
     eyebrow: "FAQ",
     title: "Common questions",
-    description: "Short answers about joining as a pharmacy shop owner.",
+    description: "Short answers about joining as a pharmacist.",
     contactPrompt: "Still have a question?",
     contactCta: { label: "Contact us", href: "/contact" },
     items: [
       {
         id: "who-can-join",
         question: "Who can join?",
-        answer: `Pharmacy shop owners can register in the ${joinApps.shop.name} app. Owners add their staff in the app, and each staff member gets their own access.`,
+        answer: `Pharmacists can register in the ${joinApps.shop.name}. Pharmacists add their staff in the app, and each staff member gets their own access.`,
       },
       {
         id: "documents",
         question: "What documents do I need?",
         answer:
-          "Your photo and government ID. Your shop name, photo and registration proof. Your pharmacy licence number, expiry date, issuing authority and certificate. Your shop address with a map pin, your weekly opening hours and holidays, and a bank account or UPI for payouts.",
+          "Your photo and government ID. Your pharmacy name, photo and registration proof. Your pharmacy licence number, expiry date, issuing authority and certificate. Your pharmacy address with a map pin, your weekly opening hours and holidays, and a bank account or UPI for payouts.",
       },
       {
         id: "delivery",
         question: "Do I need my own delivery fleet?",
         answer:
-          "No. AIM drivers deliver the orders. A handover code is used when the driver collects an order from your shop.",
+          "No. Pharmacy delivery drivers deliver the orders. A handover code is used when the driver collects an order from your pharmacy.",
       },
       {
         id: "orders",
@@ -668,7 +675,7 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
         id: "wallet",
         question: "How do I withdraw money?",
         answer:
-          "Your shop has a wallet in the app. You can withdraw from it to a bank account or UPI.",
+          "Your pharmacy has a wallet in the app. You can withdraw from it to a bank account or UPI.",
       },
       {
         id: "support",
@@ -681,7 +688,7 @@ export const joinPharmacyPage: JoinPharmacyPageContent = {
   finalCta: {
     headingId: "join-cta-heading",
     title: "Ready to join AIM?",
-    description: `Download the ${joinApps.shop.name} app and register as a shop owner.`,
+    description: `Download the ${joinApps.shop.name} and register as a pharmacist.`,
     contact: { label: "Questions? Contact us", href: "/contact" },
   },
 };
@@ -699,18 +706,18 @@ export interface JoinDriverPageContent {
 
 export const joinDriverPage: JoinDriverPageContent = {
   meta: {
-    title: "AIM delivery partners",
-    description: `Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} app with the details you were given.`,
+    title: "AIM pharmacy delivery drivers",
+    description: `Ambulance drivers use the AIM Patient App. This page is for pharmacy delivery drivers who use the AIM Driver App. Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} with the details you were given.`,
   },
   hero: {
     headingId: "join-driver-hero-heading",
     badge: "By invitation",
     headline: "For AIM",
-    headlineHighlight: "delivery partners",
-    subheading: `Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} app with the details you were given.`,
+    headlineHighlight: "pharmacy delivery drivers",
+    subheading: `Ambulance drivers use the AIM Patient App. This page is for pharmacy delivery drivers who use the AIM Driver App. Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} with the details you were given.`,
     secondaryCta: { label: "See what a delivery looks like", href: "#delivery" },
     illustrationLabel:
-      "A delivery request arrives on the driver's phone. The driver accepts it, a map pin moves to the shop and then to the customer's home, and a handover check appears.",
+      "A delivery order arrives on the driver's phone. The driver accepts it, a map pin moves to the pharmacy and then to the customer's home, and a handover check appears.",
     illustrationPause: "Pause animation",
     illustrationPlay: "Play animation",
   },
@@ -722,19 +729,20 @@ export const joinDriverPage: JoinDriverPageContent = {
     },
     sectionId: "delivery",
     stepLabel: "Step",
-    timelineLabel: "What an AIM delivery looks like",
+    timelineLabel: "What an AIM pharmacy delivery looks like",
     steps: [
       {
         id: "request",
         icon: "BellRing",
-        title: "Receive a request in your zone",
-        description: "Requests arrive in your delivery queue. Accept one in the app.",
+        title: "Receive an order in your zone",
+        description:
+          "Orders arrive in your delivery queue. Accept one in the app.",
       },
       {
         id: "shop",
         icon: "Store",
-        title: "Go to the shop",
-        description: "Follow the route in the app. Call the shop with a tap.",
+        title: "Go to the pharmacy",
+        description: "Follow the route in the app. Call the pharmacy with a tap.",
       },
       {
         id: "collect",
@@ -804,14 +812,14 @@ export const joinDriverPage: JoinDriverPageContent = {
     id: "join-faq",
     eyebrow: "FAQ",
     title: "Common questions",
-    description: "Short answers for delivery partners.",
+    description: "Short answers for pharmacy delivery drivers.",
     contactPrompt: "Still have a question?",
     contactCta: { label: "Contact us", href: "/contact" },
     items: [
       {
         id: "apply",
-        question: "Can I apply to become a driver?",
-        answer: `Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} app with the details you were given.`,
+        question: "Can I apply to become a pharmacy delivery driver?",
+        answer: `Driver accounts are set up by AIM. If AIM has invited you, sign in to the ${joinApps.driver.name} with the details you were given.`,
       },
       {
         id: "zone",
@@ -842,7 +850,7 @@ export const joinDriverPage: JoinDriverPageContent = {
   finalCta: {
     headingId: "join-cta-heading",
     title: "Already invited by AIM?",
-    description: `Sign in to the ${joinApps.driver.name} app with the details you were given.`,
+    description: `Sign in to the ${joinApps.driver.name} with the details you were given.`,
     contact: { label: "Questions? Contact us", href: "/contact" },
   },
 };

@@ -4,12 +4,12 @@ import { CountUp } from "@/components/animations/CountUp";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { LottiePlayer } from "@/components/animations/LottiePlayer";
 import { PhoneMockup } from "@/components/sections/PhoneMockup";
-import { StoreButtons } from "@/components/sections/StoreButtons";
+import { Button } from "@/components/ui/button";
 import {
-  apps,
-  getApp,
   hero,
+  platformApps,
   services,
+  siteConfig,
   type HeroFloatingElement,
 } from "@/lib/data";
 import { cn } from "@/lib/utils";
@@ -64,8 +64,6 @@ function FloatingElement({
 }
 
 export function Hero() {
-  const patientStoreLinks = getApp("patient").storeLinks;
-
   return (
     <section
       aria-labelledby="hero-heading"
@@ -101,11 +99,15 @@ export function Hero() {
 
           <FadeIn eager delay={0.24}>
             <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-              <StoreButtons
-                links={patientStoreLinks}
-                label={hero.storeGroupLabel}
-                className="justify-center"
-              />
+              <Button
+                asChild
+                size="lg"
+                className="h-12 rounded-full px-7 text-sm font-semibold shadow-soft"
+              >
+                <Link href={siteConfig.downloadCta.href}>
+                  {siteConfig.downloadCta.label}
+                </Link>
+              </Button>
               <Link
                 href={hero.secondaryCta.href}
                 className="group inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -124,6 +126,7 @@ export function Hero() {
               <li>
                 <p className="text-3xl font-extrabold text-primary">
                   <CountUp to={services.length} />
+                  <span aria-hidden="true">+</span>
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {hero.statLabels.services}
@@ -132,7 +135,7 @@ export function Hero() {
               <li className="h-10 w-px bg-border" aria-hidden="true" />
               <li>
                 <p className="text-3xl font-extrabold text-primary">
-                  <CountUp to={apps.length} />
+                  <CountUp to={platformApps.length} />
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {hero.statLabels.apps}

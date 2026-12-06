@@ -1,16 +1,29 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+export type PhoneNotch = "island" | "punch";
+
 /**
  * Pure-CSS device frame (body, side buttons, notch, screen). Children render
  * inside the screen. Decorative: callers decide on aria-hidden.
+ *
+ * Defaults keep the hero / services look (dynamic island, 9/18.5). AppsTabs
+ * uses `notch="punch"` and a screen aspect matching the cropped app homes.
  */
 export function PhoneFrame({
   children,
   className,
   screenClassName,
+  notch = "island",
+  aspectClassName = "aspect-[9/18.5]",
   ...props
-}: ComponentProps<"div"> & { screenClassName?: string }) {
+}: ComponentProps<"div"> & {
+  screenClassName?: string;
+  /** Camera treatment over the screen. */
+  notch?: PhoneNotch;
+  /** Tailwind aspect utility for the screen well. */
+  aspectClassName?: string;
+}) {
   return (
     <div
       className={cn(
@@ -27,12 +40,20 @@ export function PhoneFrame({
 
         <div
           className={cn(
-            "relative flex aspect-[9/18.5] flex-col overflow-hidden rounded-[2.1rem] bg-surface",
+            "relative flex flex-col overflow-hidden rounded-[2.1rem] bg-surface",
+            aspectClassName,
             screenClassName,
           )}
         >
-          {/* Notch */}
-          <span className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-foreground" />
+          {notch === "island" ? (
+            <span className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-foreground" />
+          ) : (
+            /* Punch-hole sits in a thin bezel strip so the app title bar stays clear */
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1.5 left-1/2 z-10 size-2.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-white/15"
+            />
+          )}
           {children}
         </div>
       </div>

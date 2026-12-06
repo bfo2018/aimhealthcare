@@ -66,7 +66,7 @@ export default function PharmacyPage() {
             <ul className="mt-6 space-y-3">
               {pharmacy.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-sm">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-tone text-tone-on">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-tone-solid text-tone-on">
                     <Check aria-hidden="true" className="size-3" />
                   </span>
                   {feature}

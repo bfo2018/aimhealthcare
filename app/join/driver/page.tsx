@@ -22,9 +22,10 @@ export const metadata: Metadata = titledMetadata(
 );
 
 /**
- * Information page for delivery partners. Driver accounts are set up by AIM,
- * so there is no application, no sign-up and no "apply" button. The only
- * download button is for drivers AIM has already invited.
+ * Information page for pharmacy delivery drivers (AIM Driver App). Ambulance
+ * drivers use the AIM Patient App. Driver accounts are set up by AIM, so there
+ * is no application, no sign-up and no "apply" button. The only download
+ * button is for drivers AIM has already invited.
  */
 export default function JoinDriverPage() {
   const { hero, delivery, benefits, faq, finalCta } = joinDriverPage;

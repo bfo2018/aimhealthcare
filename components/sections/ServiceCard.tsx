@@ -1,18 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { StaggerItem } from "@/components/animations/StaggerGrid";
-import { LottiePlayer } from "@/components/animations/LottiePlayer";
 import { Icon } from "@/components/Icon";
+import { ServiceCardPhonePeek } from "@/components/sections/ServiceCardPhonePeek";
 import { StoryPoster } from "@/components/story/StoryPoster";
 import { Button } from "@/components/ui/button";
-import { servicesSection, type Service } from "@/lib/data";
+import { servicesPage, servicesSection, type Service } from "@/lib/data";
 
 /** Number of feature bullets shown on a card (full list lives on /services). */
-const VISIBLE_FEATURES = 3;
+const VISIBLE_FEATURES = 4;
 
 export function ServiceCard({ service }: { service: Service }) {
   const headingId = `service-${service.id}`;
   const isPharmacy = service.id === "pharmacy";
+  const cardScreen = servicesPage.screens[service.id]?.card;
 
   return (
     <StaggerItem as="li" className="h-full">
@@ -36,10 +38,39 @@ export function ServiceCard({ service }: { service: Service }) {
             className="pointer-events-none absolute -inset-px rounded-2xl border-2 border-tone opacity-0 transition-opacity duration-300 group-focus-within:opacity-50 group-hover:opacity-50 motion-reduce:transition-none"
           />
 
-          {/* Static first frame of the service's story (no JS, no motion) */}
-          <div className="relative aspect-4/3 overflow-hidden rounded-xl bg-linear-to-br from-tone-soft to-white">
-            <StoryPoster serviceId={service.id} />
-            <span className="absolute top-2.5 left-2.5 flex size-9 items-center justify-center rounded-xl bg-white/90 text-tone-ink shadow-soft">
+          {/*
+            Soft service tint + full phone screenshot (object-contain, no crop).
+            Consistent aspect well; phone is centered. Icon chip stays above.
+          */}
+          <div className="relative flex aspect-3/4 items-center justify-center overflow-hidden rounded-xl bg-tone-soft px-3 py-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--tone)_10%,transparent)_0%,transparent_50%)]"
+            />
+            {cardScreen ? (
+              cardScreen.deviceMockup ? (
+                <Image
+                  src={cardScreen.src}
+                  alt={cardScreen.alt}
+                  width={cardScreen.width}
+                  height={cardScreen.height}
+                  sizes="(max-width: 640px) 160px, 220px"
+                  loading="lazy"
+                  unoptimized
+                  className="relative z-[1] h-[92%] w-auto max-w-[min(78%,240px)] object-contain object-center drop-shadow-md transition-transform duration-500 ease-out will-change-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:-translate-y-1.5 motion-reduce:transition-none"
+                />
+              ) : (
+                <ServiceCardPhonePeek
+                  screen={cardScreen}
+                  className="relative z-[1] h-[92%] max-w-[min(72%,230px)]"
+                />
+              )
+            ) : (
+              <div className="absolute inset-0">
+                <StoryPoster serviceId={service.id} />
+              </div>
+            )}
+            <span className="absolute top-2.5 left-2.5 z-10 flex size-9 items-center justify-center rounded-xl bg-white/95 text-tone-ink shadow-soft">
               <Icon name={service.icon} className="size-5" strokeWidth={1.75} />
             </span>
           </div>
@@ -71,7 +102,7 @@ export function ServiceCard({ service }: { service: Service }) {
               <Button
                 asChild
                 size="lg"
-                className="h-11 w-full rounded-full bg-tone text-sm font-semibold text-tone-on shadow-soft hover:bg-tone/90"
+                className="h-11 w-full rounded-full bg-tone-solid text-sm font-semibold text-tone-on shadow-soft hover:brightness-110"
               >
                 <Link href={service.cta.href}>
                   {service.cta.label}
@@ -104,10 +135,14 @@ export function ServiceCard({ service }: { service: Service }) {
 /** Full-width, red, pulsing card for the Emergency service. */
 export function EmergencyCard({ service }: { service: Service }) {
   const headingId = `service-${service.id}`;
+  const cardScreen = servicesPage.screens[service.id]?.card;
 
   return (
     <StaggerItem as="li" className="col-span-full">
-      <div data-accent={service.accent} className="emergency-glow rounded-2xl">
+      <div
+        data-accent={service.accent}
+        className="group emergency-glow rounded-2xl"
+      >
         <article
           aria-labelledby={headingId}
           className="relative rounded-2xl bg-linear-to-br from-emergency via-emergency to-[color-mix(in_oklch,var(--emergency),black_28%)] p-6 text-emergency-foreground shadow-lift sm:p-8 lg:p-10"
@@ -155,17 +190,34 @@ export function EmergencyCard({ service }: { service: Service }) {
               ))}
             </ul>
 
-            <div className="flex items-center gap-6">
-              <LottiePlayer
-                src={service.lottie}
-                placeholderIcon={service.icon}
-                className="hidden w-28 xl:block"
-              />
+            <div className="flex flex-wrap items-end gap-5 sm:gap-6">
+              {cardScreen ? (
+                <div className="relative flex h-56 w-36 items-center justify-center overflow-hidden rounded-2xl bg-tone-soft sm:h-64 sm:w-40">
+                  {cardScreen.deviceMockup ? (
+                    <Image
+                      src={cardScreen.src}
+                      alt={cardScreen.alt}
+                      width={cardScreen.width}
+                      height={cardScreen.height}
+                      sizes="160px"
+                      loading="lazy"
+                      unoptimized
+                      className="relative z-[1] h-[92%] w-auto max-w-[88%] object-contain object-center drop-shadow-md transition-transform duration-500 ease-out will-change-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:-translate-y-1.5 motion-reduce:transition-none"
+                    />
+                  ) : (
+                    <ServiceCardPhonePeek
+                      screen={cardScreen}
+                      className="h-[92%] min-w-0 max-w-[88%]"
+                      frameClassName="bg-foreground/90"
+                    />
+                  )}
+                </div>
+              ) : null}
               {service.cta && (
                 <Button
                   asChild
                   size="lg"
-                  className="h-12 rounded-full bg-white px-6 text-sm font-bold text-emergency shadow-soft hover:bg-white/90"
+                  className="mb-1 h-12 rounded-full bg-white px-6 text-sm font-bold text-emergency shadow-soft hover:bg-white/90"
                 >
                   <Link href={service.cta.href}>
                     {service.cta.label}

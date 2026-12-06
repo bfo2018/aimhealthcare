@@ -20,10 +20,12 @@ const hubNodes = services.map((service) => ({
 export default function ServicesPage() {
   return (
     <>
-      <PageHero intro={servicesPage.intro} compact>
+      <PageHero intro={servicesPage.intro} compact split>
         <ServicesHub
           nodes={hubNodes}
           label={servicesPage.hub.ariaLabel}
+          customerLabel={servicesPage.hub.customerLabel}
+          connectsLabel={servicesPage.hub.connectsLabel}
           logo={siteConfig.logo.color}
         />
       </PageHero>

@@ -193,7 +193,7 @@ export const franchisePage: FranchisePageContent = {
         icon: "Smartphone",
         title: "AIM-managed platform and apps",
         description:
-          "AIM looks after the platform and the patient, doctor, pharmacy and driver apps.",
+          "AIM looks after the platform and the AIM Patient, AIM Practitioner, AIM Pharmacy and AIM Driver apps.",
       },
       {
         icon: "LayoutDashboard",

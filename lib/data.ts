@@ -17,9 +17,17 @@ import type { IconName } from "@/lib/icons";
 /**
  * Accent tones. Each one maps to a `[data-accent="…"]` block in
  * `app/globals.css`, so colours are still defined in a single place.
+ * Service accents match the live app colours (see globals.css for contrast notes).
  */
 export type AccentColor =
-  "primary" | "sky" | "indigo" | "violet" | "amber" | "emergency" | "success";
+  | "primary"
+  | "audio"
+  | "video"
+  | "home-visit"
+  | "nurse"
+  | "physio"
+  | "emergency"
+  | "success";
 
 export interface CallToAction {
   label: string;
@@ -151,26 +159,24 @@ export const siteConfig: SiteConfig = {
     /\/$/,
     "",
   ),
-  tagline: "Healthcare, at your doorstep",
+  tagline: "Healthcare Made Simple, Wherever You Are",
   description:
-    "AIM is a healthcare platform that brings audio and video consultations, home visits, nurse and physiotherapist bookings, ambulance requests and medicine orders to one place.",
-  socialServicesLine: "Consultations · Nursing · Ambulance · Pharmacy",
+    "AIM is a healthcare platform that connects patients with medical professionals and healthcare services. Book consultations, request home healthcare services, and order medicines through AIM.",
+  socialServicesLine: "Consultations · Nursing · Emergency · Pharmacy",
   homeLabel: "AIM, go to homepage",
   navLinks: [
     { label: "Services", href: "/services" },
     { label: "Apps", href: "/apps" },
-    { label: "Pharmacy", href: "/pharmacy" },
     franchiseNavLink,
     joinNavLink,
-    { label: "Emergency", href: "/emergency", emphasis: "emergency" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],
   /**
-   * Name of the partner app: "Healthcare Partner" (docs/owner-confirmation.md, J1).
-   * Used on /join/doctor.
+   * Official name of the AIM Practitioner App (Doctor, Nurse, Physiotherapist).
+   * Used on /join/doctor. Must match `apps` id `doctor`.
    */
-  partnerApp: { name: "Healthcare Partner" },
+  partnerApp: { name: "AIM Practitioner App" },
   downloadCta: { label: "Download App", href: "/apps" },
   menu: {
     openLabel: "Open menu",
@@ -180,7 +186,7 @@ export const siteConfig: SiteConfig = {
   skipToContentLabel: "Skip to content",
   footer: {
     blurb:
-      "One platform for consultations, care at home, ambulance requests and medicines, built for patients, doctors, pharmacies and drivers.",
+      "AIM is a healthcare platform that connects patients, medical professionals, pharmacies, and healthcare service providers to make healthcare easier to access and manage.",
     servicesHeading: "Services",
     appsHeading: "Apps",
     companyHeading: "Company",
@@ -196,9 +202,9 @@ export const siteConfig: SiteConfig = {
     joinLinks: joinFooter.links,
     contactHeading: "Get in touch",
     contact: [
-      { label: "Phone", value: "[PLACEHOLDER: phone number]" },
-      { label: "Email", value: "[PLACEHOLDER: email address]" },
-      { label: "Address", value: "[PLACEHOLDER: office address]" },
+      { label: "Phone", value: "9444003217" },
+      { label: "Email", value: "frank@karvtech.com" },
+      { label: "Address", value: "Chennai, Tamil Nadu, India" },
     ],
     emergencyNotice:
       "Information on this website is general and is not a diagnosis. AIM is not a substitute for professional medical advice. In a life-threatening emergency, contact your local emergency number immediately.",
@@ -223,9 +229,13 @@ export interface Service {
   id: ServiceId;
   title: string;
   shortDescription: string;
-  /** Longer description for the /services detail section. */
+  /** What the service is, for the /services detail section. */
   overview: string;
-  /** Who or what the service suits (short tags; Physiotherapist lists its app categories). */
+  /** How AIM helps users access this service. */
+  howAimHelps: string;
+  /** Main selling point shown on the /services detail section. */
+  sellingPoint: string;
+  /** Who or what the service suits (short tags). */
   bestFor: string[];
   /** How the service works, in order (3 short steps). Follows the Patient app flow. */
   steps: string[];
@@ -234,9 +244,10 @@ export interface Service {
   /** Lottie JSON under /public/lottie/. A placeholder shows if it's missing. */
   lottie: string;
   accent: AccentColor;
+  /** Key benefits shown on cards and the /services detail section. */
   features: string[];
   href: string;
-  /** Overrides the default "Learn more" action on the service card. */
+  /** Overrides the default "Learn more" action on the home service card. */
   cta?: CallToAction;
 }
 
@@ -245,26 +256,30 @@ export const services: Service[] = [
     id: "audio-consultation",
     title: "Audio Consultation",
     shortDescription:
-      "Request an instant call with an online doctor and talk by phone, without travelling.",
+      "Talk to a doctor over a phone call without visiting a clinic.",
     icon: "Phone",
     lottie: "/lottie/doctor-audio.json",
-    accent: "sky",
+    accent: "audio",
     overview:
-      "Pick a doctor who is online, add your symptoms, pay in the app and talk by phone. There is no appointment time to choose: once your request is made, you start the call from the app.",
+      "Talk to a doctor over a phone call without visiting a clinic. Explain your health concerns, discuss your symptoms, and receive medical guidance remotely.",
+    howAimHelps:
+      "Find doctors near you or search more widely. Compare available practitioners and choose someone who meets your needs.",
+    sellingPoint:
+      "Talk to doctors near you or across India without travelling to a clinic.",
     bestFor: [
       "Quick questions for a doctor",
       "Talking to a doctor without travelling",
       "Describing how you feel by voice",
     ],
     steps: [
-      "Pick a doctor who is online and add your symptoms",
-      "Pay in the app, or use your wallet",
-      "Start the call with your doctor from the app",
+      "Search for an online doctor by name, location or filters",
+      "Add your symptoms and pay in the app",
+      "Start the audio call with your doctor from the app",
     ],
     features: [
-      "Instant call with an online doctor",
-      "Add symptoms, photos or a voice note first",
-      "Pay online or from your wallet",
+      "Consult doctors without travelling",
+      "Access doctors from nearby locations or across India",
+      "Save time by consulting remotely",
       "Book for yourself or a family member",
     ],
     href: "/services#audio-consultation",
@@ -273,27 +288,31 @@ export const services: Service[] = [
     id: "video-consultation",
     title: "Video Consultation",
     shortDescription:
-      "Request an instant video call with an online doctor, right from your phone.",
+      "Speak with a doctor face-to-face through a video call without visiting a clinic.",
     icon: "Video",
     lottie: "/lottie/doctor-video.json",
-    accent: "primary",
+    accent: "video",
     overview:
-      "Pick a doctor who is online, add your symptoms, pay in the app and join a video call. There is no appointment time to choose: once your request is made, you join the call from the app.",
+      "Speak with a doctor face-to-face through a video call. Discuss your symptoms, explain your health concerns, and receive medical guidance without visiting a clinic.",
+    howAimHelps:
+      "Find doctors near you or connect with doctors from other locations through video consultations.",
+    sellingPoint:
+      "See and speak with doctors through video calls, wherever you are.",
     bestFor: [
       "Talking to a doctor face to face",
       "Showing a doctor what is bothering you",
       "Seeing a doctor without travelling",
     ],
     steps: [
-      "Pick a doctor who is online and add your symptoms",
-      "Pay in the app, or use your wallet",
+      "Search for an online doctor based on your preference",
+      "Add your symptoms and pay in the app",
       "Join the video call with your doctor from the app",
     ],
     features: [
-      "Instant video call with an online doctor",
-      "Search doctors by name and filter by distance or fees",
-      "Add symptoms, photos or a voice note first",
-      "Pay online or from your wallet",
+      "Speak directly with a doctor through video",
+      "Consult doctors from nearby or other locations",
+      "Avoid unnecessary travel for consultations",
+      "Book for yourself or a family member",
     ],
     href: "/services#video-consultation",
   },
@@ -301,12 +320,16 @@ export const services: Service[] = [
     id: "home-visit-consultation",
     title: "Home-Visit Consultation",
     shortDescription:
-      "Request a doctor to visit your address and follow their journey on a live map.",
+      "Get an in-person medical consultation at your home.",
     icon: "House",
     lottie: "/lottie/doctor-home-visit.json",
-    accent: "indigo",
+    accent: "home-visit",
     overview:
-      "Request a doctor to come to the address you choose. There is no date or time to pick: send your request, and once a doctor accepts you can follow their status and route on a live map. You pay in the app.",
+      "Get an in-person medical consultation at your home. A medical professional visits your location to assess your health concerns and provide consultation.",
+    howAimHelps:
+      "Find medical professionals near your home and request a home visit based on your location.",
+    sellingPoint:
+      "Get medical consultation at home from professionals available near your location.",
     bestFor: [
       "Care at your own address",
       "When you would rather not travel",
@@ -318,10 +341,10 @@ export const services: Service[] = [
       "Once a doctor accepts, follow them on a live map",
     ],
     features: [
-      "Doctor visits the address you choose",
-      "No time to pick: just send a request",
-      "Live map and status once a doctor accepts",
-      "Pay online or from your wallet",
+      "Get medical consultation without travelling",
+      "Find professionals near your home",
+      "Convenient when travelling is difficult",
+      "Request a visit for yourself or a family member",
     ],
     href: "/services#home-visit-consultation",
   },
@@ -329,12 +352,16 @@ export const services: Service[] = [
     id: "nurse-consultation",
     title: "Nurse Consultation",
     shortDescription:
-      "Book a nurse to visit your home: choose the care you need, pick dates and times, and pay in the app.",
+      "Get professional nursing assistance for patient care at home.",
     icon: "Stethoscope",
     lottie: "/lottie/nurse.json",
-    accent: "violet",
+    accent: "nurse",
     overview:
-      "Book a nurse to visit your home. Choose the type of nurse and the care you need, pick dates and times on a calendar and pay in the app. Once a nurse accepts, you see their details and can track them live.",
+      "Get professional nursing assistance for patient care and other nursing needs at home.",
+    howAimHelps:
+      "Find nurses near your location and request nursing assistance based on your patient's care requirements.",
+    sellingPoint:
+      "Find nursing support near you for patient care and assistance at home.",
     bestFor: [
       "Visits planned for dates you choose",
       "Longer nursing shifts",
@@ -342,107 +369,115 @@ export const services: Service[] = [
     ],
     steps: [
       "Choose the type of nurse and the care you need",
-      "Pick dates and times on the calendar and pay in the app",
-      "Get confirmation when a nurse accepts, then track them live",
+      "Pick dates and times, then pay in the app",
+      "Once a nurse accepts, track them until they arrive",
     ],
     features: [
-      "Choose the type of nurse and the care you need",
-      "Pick dates and times on a calendar",
-      "Pay online or from your wallet",
-      "Nurse details and live tracking once accepted",
+      "Access nursing support at home",
+      "Find nurses based on your location",
+      "Get assistance with patient care without travelling",
+      "Book for yourself or a family member",
     ],
     href: "/services#nurse-consultation",
   },
   {
     id: "physiotherapist",
-    title: "Physiotherapist",
+    title: "Physiotherapy",
     shortDescription:
-      "Book a physiotherapist for sessions at home: choose a category and dates, then pay in the app.",
+      "Get help with movement, pain, and recovery through professional physiotherapy.",
     icon: "Activity",
     lottie: "/lottie/physio.json",
-    accent: "amber",
+    accent: "physio",
     overview:
-      "Physiotherapy sessions at your home. Choose a physiotherapy category and dates, check a physiotherapist's available times and book a home session. Once a physiotherapist accepts, you can call them, see their ETA and track them live.",
+      "Physiotherapy helps people improve movement, manage pain, and recover from injuries or physical conditions through professional assessment and guided exercises.",
+    howAimHelps:
+      "Find physiotherapists near your location and book a suitable appointment for your treatment and recovery needs.",
+    sellingPoint:
+      "Find nearby physiotherapists to help improve movement, manage pain, and support recovery.",
     bestFor: [
-      "Musculoskeletal Physiotherapy",
-      "Neurological Physiotherapy",
-      "Cardio-Respiratory Physiotherapy",
-      "Pediatric Physiotherapy",
-      "Geriatric Physiotherapy",
-      "Post-Operative Physiotherapy",
-      "Sports Physiotherapy",
-      "Rehabilitation Physiotherapy",
+      "Sessions at your home",
+      "Help with movement and recovery",
+      "Booking for a family member",
     ],
     steps: [
       "Choose a physiotherapy category and dates",
       "Check available times, then book and pay in the app",
-      "Once accepted, call, check the ETA and track live",
+      "Once accepted, track the visit and attend your session",
     ],
     features: [
-      "Sessions at your home",
-      "Choose a category and dates",
-      "Check a physiotherapist's available times",
-      "Pay online or from your wallet",
+      "Find physiotherapists near your location",
+      "Get professional support for physical recovery",
+      "Receive guidance on exercises and movement",
+      "Book sessions at home for yourself or a family member",
     ],
     href: "/services#physiotherapist",
   },
   {
     id: "emergency",
-    title: "Emergency",
+    title: "Emergency Assistance",
     shortDescription:
-      "Request an ambulance from a nearby hospital or a private provider and follow it on a live map.",
+      "Request emergency medical assistance when you or someone else needs urgent help.",
     icon: "Siren",
     lottie: "/lottie/emergency.json",
     accent: "emergency",
     overview:
-      "AIM Emergency is for requesting an ambulance. Confirm your pickup address, choose a nearby hospital or a private ambulance, and follow the ambulance on a live map once it is accepted. It complements, and never replaces, your local emergency number.",
+      "Request emergency medical assistance when you or someone else needs urgent medical attention.",
+    howAimHelps:
+      "Submit an emergency request and share your location to seek available emergency support.",
+    sellingPoint:
+      "Request emergency assistance and share your location to seek available support nearby.",
     bestFor: [
-      "Needing an ambulance",
-      "Requesting one for a family member or someone else",
-      "Following where your ambulance is",
+      "Seeking urgent medical assistance",
+      "Sharing your location with a request",
+      "Requesting help for someone else",
     ],
     steps: [
-      "Confirm your pickup address",
-      "Choose a nearby hospital or a private ambulance",
-      "Follow the ambulance on a live map",
+      "Open Emergency and confirm your location",
+      "Submit your request and choose available support",
+      "Follow assistance in the app when a provider responds",
     ],
     features: [
-      "Ambulance from a nearby hospital or a private provider",
-      "Pick a hospital on the map, or any nearby one",
-      "Share your pickup point",
-      "Provider details, call button and live tracking",
+      "Request emergency assistance through AIM",
+      "Share your location with the emergency support team",
+      "Access available emergency support based on location",
+      "Complements your local emergency number",
     ],
     href: "/emergency",
-    cta: { label: "Request an Ambulance", href: "/emergency" },
+    cta: { label: "Request Assistance", href: "/emergency" },
   },
   {
     id: "pharmacy",
     title: "Pharmacy",
     shortDescription:
-      "Choose a nearby partner pharmacy, upload a prescription or type the medicines you need, place the order and track it.",
+      "Find nearby pharmacies, check medicine availability, and order medicines for delivery.",
     icon: "Pill",
     lottie: "/lottie/pharmacy.json",
     accent: "success",
     overview:
-      "Choose a nearby partner pharmacy first, then upload your prescription or type the names of the medicines you need and place the order. Follow your order in the app and pay the bill when it is out for delivery.",
+      "Find and order medicines through AIM's pharmacy service. Search for required medicines, submit prescriptions when necessary, and get your order delivered based on availability.",
+    howAimHelps:
+      "Find nearby pharmacy partners, check medicine availability, and place orders through the AIM platform.",
+    sellingPoint:
+      "Find nearby pharmacies, check medicine availability, and order medicines for delivery.",
     bestFor: [
       "Ordering for yourself or a family member",
       "Getting medicines without a trip to the shop",
       "Following your order step by step",
     ],
     steps: [
-      "Choose a nearby partner pharmacy",
-      "Upload a prescription or type your medicines, then place the order",
-      "Track the order and pay the bill when it is out for delivery",
+      "Choose a nearby pharmacy partner",
+      "Add medicines or upload a prescription, then place the order",
+      "Track your order until delivery",
     ],
     features: [
-      "Choose a nearby partner pharmacy",
-      "Upload a prescription or type medicine names, then place the order",
-      "Track your order, with live tracking once a driver is assigned",
-      "Pay the bill when it is out for delivery",
+      "Find nearby pharmacies",
+      "Check medicine availability",
+      "Order medicines from available pharmacy partners",
+      "Upload prescriptions when required",
+      "Track your medicine orders",
     ],
     href: "/pharmacy",
-    cta: { label: "Order Medicine", href: "/pharmacy" },
+    cta: { label: "Order Medicines", href: "/pharmacy" },
   },
 ];
 
@@ -452,13 +487,29 @@ export const services: Service[] = [
 
 export type AppId = "patient" | "doctor" | "pharmacy-shop" | "driver";
 
-export interface AppScreenshot {
-  /** Path under /public/screenshots/. `null` renders the placeholder frame. */
-  src: string | null;
+export interface AppScreen {
+  /** Path under /public/screens/. */
+  src: string;
   alt: string;
-  /** Caption shown inside the placeholder frame. */
-  placeholderLabel: string;
+  /** Intrinsic pixel size of the processed WebP. */
+  width: number;
+  height: number;
 }
+
+export interface AppScreenshot {
+  /**
+   * Real home screen(s) for AppsTabs / /apps. Empty / omitted renders the
+   * CSS placeholder frame. Service-specific screens stay under servicesPage.
+   */
+  screens: AppScreen[];
+  /** Caption shown inside the placeholder frame when `screens` is empty. */
+  placeholderLabel: string;
+  /** Fallback accessible name when there are no real screens yet. */
+  alt: string;
+}
+
+/** Shared caption under every real screenshot. */
+export const screenshotCaption = "Sample screen with demo data.";
 
 export interface AppStoreLinks {
   /** PLACEHOLDER: `null` until the real store listing exists. */
@@ -480,6 +531,10 @@ export interface AppInfo {
   tagline: string;
   icon: IconName;
   accent: AccentColor;
+  /** Roles that can sign in to this app (shown on the homepage apps tabs). */
+  loginRoles: string[];
+  /** Optional note shown under the login roles list. */
+  rolesNote?: string;
   /** Headline features. The Patient app lists the top features from the content audit. */
   features: AppFeature[];
   screenshot: AppScreenshot;
@@ -489,119 +544,154 @@ export interface AppInfo {
 export const apps: AppInfo[] = [
   {
     id: "patient",
-    name: "AIM Patient",
+    name: "AIM Patient App",
     shortName: "Patient",
-    audience: "For patients & customers",
+    audience: "For patients & related roles",
     tagline:
-      "Talk to a doctor, book care at home, order medicines and request an ambulance, all from one app.",
+      "Manage your healthcare needs from one app. Book consultations, request home healthcare services, order medicines, and keep track of your activities.",
     icon: "UserRound",
     accent: "primary",
+    loginRoles: [
+      "Patient",
+      "Receptionist",
+      "Agency Owner",
+      "Agency Ambulance Driver",
+      "Hospital Ambulance Driver",
+    ],
+    rolesNote:
+      "Patients can submit a request to access other available roles, subject to approval.",
     features: [
       {
         icon: "Video",
-        label: "Talk to an online doctor by phone or video, and pay in the app",
+        label: "Book audio and video consultations",
       },
       {
         icon: "House",
-        label: "Request a doctor to visit your saved address and track them on a map",
+        label: "Request home healthcare services",
       },
       {
         icon: "Stethoscope",
-        label: "Book a home nurse: choose the care, pick dates and times",
-      },
-      {
-        icon: "Activity",
-        label: "Book home physiotherapy: choose a category and dates",
+        label: "Book nurse and physiotherapy visits",
       },
       {
         icon: "Pill",
-        label: "Choose a nearby pharmacy, upload a prescription or type medicines, then follow your order",
+        label: "Order medicines and track your order",
       },
       {
         icon: "Siren",
-        label: "Request an ambulance and follow it on a live map",
+        label: "Submit an emergency assistance request",
       },
       {
         icon: "FileText",
-        label: "Keep prescriptions and reports together, and add family members",
+        label: "Keep track of your healthcare activities",
       },
     ],
     screenshot: {
-      src: null,
-      alt: "Screenshot of the AIM Patient app",
+      alt: "Screenshot of the AIM Patient App",
       placeholderLabel: "Patient app screenshot",
+      screens: [
+        {
+          src: "/screens/patient-home.webp",
+          alt: "AIM Patient App home screen",
+          width: 720,
+          height: 1256,
+        },
+      ],
     },
     storeLinks: { appStore: null, playStore: null },
   },
   {
     id: "doctor",
-    name: "AIM Doctor",
-    shortName: "Doctor",
-    audience: "For doctors & care partners",
+    name: "AIM Practitioner App",
+    shortName: "Practitioner",
+    audience: "For doctors, nurses & physiotherapists",
     tagline:
-      "Audio, video and home visits and prescriptions, all in one app.",
+      "Manage consultations, appointments, and patient-related activities through one dedicated app.",
     icon: "Stethoscope",
-    accent: "indigo",
+    accent: "video",
+    loginRoles: ["Doctor", "Nurse", "Physiotherapist"],
     features: [
       { icon: "Tag", label: "Set your own fees" },
       { icon: "MapPin", label: "Choose your service area" },
       { icon: "Power", label: "Go online or offline" },
-      { icon: "Video", label: "Audio, video and home visits in one app" },
-      { icon: "FileText", label: "Write prescriptions in the app" },
+      { icon: "Video", label: "Manage consultations and appointments" },
+      { icon: "FileText", label: "Handle patient-related activities" },
       { icon: "Wallet", label: "Wallet with bank or UPI withdrawal" },
     ],
     screenshot: {
-      src: null,
-      alt: "Screenshot of the AIM Doctor app",
-      placeholderLabel: "Doctor app screenshot",
+      alt: "Screenshot of the AIM Practitioner App",
+      placeholderLabel: "Practitioner app screenshot",
+      screens: [
+        {
+          src: "/screens/practitioner-home.webp",
+          alt: "AIM Practitioner App home screen",
+          width: 720,
+          height: 1256,
+        },
+      ],
     },
     storeLinks: { appStore: null, playStore: null },
   },
   {
     id: "pharmacy-shop",
-    name: "AIM Pharmacy Shop",
-    shortName: "Pharmacy Shop",
-    audience: "For pharmacies & medicine shops",
+    name: "AIM Pharmacy App",
+    shortName: "Pharmacy",
+    audience: "For pharmacists",
     tagline:
-      "Receive medicine orders, manage stock and reach more patients nearby.",
+      "Manage pharmacy activities, receive medicine orders, check medicine availability, and prepare orders for customers.",
     icon: "Store",
     accent: "success",
+    loginRoles: ["Pharmacist"],
     features: [
-      { icon: "ClipboardList", label: "Receive and confirm incoming orders" },
-      { icon: "ShieldCheck", label: "View the prescriptions patients upload" },
-      { icon: "Boxes", label: "Manage inventory and availability" },
-      { icon: "Truck", label: "Hand off orders to delivery drivers" },
+      { icon: "ClipboardList", label: "Receive and manage medicine orders" },
+      { icon: "ShieldCheck", label: "Check medicine availability" },
+      { icon: "Boxes", label: "Prepare orders for customers" },
+      { icon: "Truck", label: "Hand off orders for delivery" },
     ],
     screenshot: {
-      src: null,
-      alt: "Screenshot of the AIM Pharmacy Shop app",
-      placeholderLabel: "Pharmacy shop app screenshot",
+      alt: "Screenshot of the AIM Pharmacy App",
+      placeholderLabel: "Pharmacy app screenshot",
+      screens: [
+        {
+          src: "/screens/pharmacy-home.webp",
+          alt: "AIM Pharmacy App home screen",
+          width: 720,
+          height: 1256,
+        },
+      ],
     },
     storeLinks: { appStore: null, playStore: null },
   },
   {
     id: "driver",
-    name: "AIM Driver",
+    name: "AIM Driver App",
     shortName: "Driver",
-    audience: "For delivery & emergency drivers",
+    audience: "For pharmacy delivery drivers",
     tagline:
-      "Pick up and deliver medicines or respond to emergencies with clear navigation.",
+      "Manage assigned pharmacy deliveries, view order details, and update delivery status.",
     icon: "Truck",
-    accent: "amber",
+    accent: "physio",
+    loginRoles: ["Pharmacy Delivery Driver"],
     features: [
-      { icon: "MapPin", label: "Receive nearby pickup and delivery requests" },
-      { icon: "Navigation", label: "Turn-by-turn navigation to every stop" },
-      { icon: "Activity", label: "Update order status in real time" },
+      { icon: "MapPin", label: "View assigned pharmacy deliveries" },
+      { icon: "Navigation", label: "Check order details and destinations" },
+      { icon: "Activity", label: "Update delivery status" },
       {
         icon: "PackageCheck",
-        label: "Confirm delivery with proof of handover",
+        label: "Complete pharmacy medicine deliveries",
       },
-      { icon: "Wallet", label: "View completed trips and earnings" },
     ],
     screenshot: {
-      src: null,
-      alt: "Screenshot of the AIM Driver app",
+      alt: "Screenshot of the AIM Driver App",
       placeholderLabel: "Driver app screenshot",
+      screens: [
+        {
+          src: "/screens/driver-home.webp",
+          alt: "AIM Driver App home screen",
+          width: 720,
+          height: 1256,
+        },
+      ],
     },
     storeLinks: { appStore: null, playStore: null },
   },
@@ -691,14 +781,16 @@ export interface HeroContent {
   statLabels: { services: string; apps: string };
   mockup: HeroMockup;
   floating: HeroFloatingElement[];
+  /** Real Patient app screen inside the hero phone frame. */
+  phoneScreen: AppScreen;
 }
 
 export const hero: HeroContent = {
   badge: "All-in-one healthcare platform",
-  headline: "Complete healthcare,",
-  headlineHighlight: "right where you are",
+  headline: "Healthcare Made Simple,",
+  headlineHighlight: "Wherever You Are.",
   subheading:
-    "Talk to a doctor by audio or video, request a home visit, book a nurse or physiotherapist, request an ambulance and order medicines, all from one app.",
+    "Connect with medical professionals, book healthcare services, and order medicines through AIM.",
   storeButtons: [
     {
       id: "appStore",
@@ -714,9 +806,9 @@ export const hero: HeroContent = {
     },
   ],
   comingSoonLabel: "Coming soon",
-  storeGroupLabel: "Download the AIM app",
-  secondaryCta: { label: "Explore services", href: "#services" },
-  statLabels: { services: "Care services", apps: "Connected apps" },
+  storeGroupLabel: "Download App",
+  secondaryCta: { label: "Explore Services", href: "#services" },
+  statLabels: { services: "Healthcare Services", apps: "Connected Apps" },
   mockup: {
     time: "9:41",
     greeting: "Good morning",
@@ -736,7 +828,7 @@ export const hero: HeroContent = {
       doctor: "Dr. Sample Name",
       status: "Ready to join",
     },
-    emergencyLabel: "Request an ambulance",
+    emergencyLabel: "Request assistance",
     tabs: [
       { label: "Home", icon: "House" },
       { label: "Visits", icon: "Stethoscope" },
@@ -763,13 +855,19 @@ export const hero: HeroContent = {
     },
     {
       id: "heart",
-      caption: "Request an ambulance",
+      caption: "Request assistance",
       icon: "HeartPulse",
       lottie: "/lottie/hero-heart.json",
       accent: serviceAccent("emergency"),
       position: "right",
     },
   ],
+  phoneScreen: {
+    src: "/screens/patient/services-hub.webp",
+    alt: "AIM Patient App: choose from doctor, nurse, physiotherapy, pharmacy and emergency services",
+    width: 720,
+    height: 1492,
+  },
 };
 
 /* -------------------------------------------------------------------------
@@ -786,17 +884,20 @@ export interface ServicesSectionContent {
   learnMoreAbout: string;
   /** Eyebrow on the highlighted emergency card. */
   emergencyEyebrow: string;
+  /** One line under the whole services grid (not inside each card). */
+  screensNote: string;
 }
 
 export const servicesSection: ServicesSectionContent = {
   id: "services",
   eyebrow: "Our services",
-  title: "Everything you need for your health, in one place",
+  title: "Healthcare Services in One Place",
   description:
-    "From a quick call with a doctor to medicines at your door, AIM brings seven connected services together.",
-  learnMoreLabel: "Learn more",
+    "Explore healthcare services and connect with the right medical professionals through AIM.",
+  learnMoreLabel: "Learn More",
   learnMoreAbout: "about",
   emergencyEyebrow: "When every minute counts",
+  screensNote: "App screens shown with demo data.",
 };
 
 /* -------------------------------------------------------------------------
@@ -809,20 +910,31 @@ export interface AppsSectionContent {
   title: string;
   description: string;
   tabListLabel: string;
+  rolesHeading: string;
   featuresHeading: string;
   downloadHeading: string;
+  /** Accessible name for the screenshot dot switcher. */
+  screenSwitcherLabel: string;
+  /** Use `{index}` and `{total}`. */
+  screenDotLabel: string;
 }
 
 export const appsSection: AppsSectionContent = {
   id: "apps",
-  eyebrow: "Our apps",
-  title: "Four apps, one connected platform",
+  eyebrow: "Our platform",
+  title: "Complete Healthcare Platform",
   description:
-    "Patients, doctors, pharmacies and drivers each get an app built for their job, all working together behind the scenes.",
+    "AIM is one healthcare platform with apps that connect patients, practitioners and pharmacies.",
   tabListLabel: "AIM apps",
+  rolesHeading: "Who can log in?",
   featuresHeading: "What you can do",
   downloadHeading: "Get the app",
+  screenSwitcherLabel: "App screens",
+  screenDotLabel: "Show screen {index} of {total}",
 };
+
+/** Apps shown in the home "Our platform" tabs (Driver is omitted). */
+export const platformApps = apps.filter((app) => app.id !== "driver");
 
 /* -------------------------------------------------------------------------
  * Home: How it works (medicine ordering flow)
@@ -853,8 +965,8 @@ export interface HowItWorksContent {
 export const howItWorks: HowItWorksContent = {
   id: "how-it-works",
   eyebrow: "How it works",
-  title: "From order to delivery in four steps",
-  description: "Here is what happens every time you order medicine with AIM.",
+  title: "Get Your Medicines in Four Easy Steps",
+  description: "Order medicines through AIM and follow each step until delivery.",
   stepLabel: "Step",
   /** The whole flow is the Pharmacy service, so it uses the Pharmacy accent. */
   accent: serviceAccent("pharmacy"),
@@ -862,41 +974,41 @@ export const howItWorks: HowItWorksContent = {
     {
       id: "order",
       appId: "patient",
-      title: "You place the order",
+      title: "Place Your Order",
       description:
-        "In the AIM Patient app, choose a nearby partner pharmacy, then upload your prescription or type the medicines you need and place the order.",
+        "Search for medicines, add them to your cart, and submit your order.",
       icon: "Smartphone",
       accent: serviceAccent("pharmacy"),
     },
     {
       id: "accept",
       appId: "pharmacy-shop",
-      title: "Pharmacy prepares",
+      title: "Pharmacy Prepares Your Order",
       description:
-        "The pharmacy reviews your order, prepares the medicines and issues the bill.",
+        "The pharmacy checks medicine availability and prepares your order.",
       icon: "Store",
       accent: serviceAccent("pharmacy"),
     },
     {
       id: "pickup",
       appId: "driver",
-      title: "Driver is assigned",
+      title: "Pharmacy Delivery Driver Is Assigned",
       description:
-        "A delivery driver is assigned to your order, and you can track it live in the app.",
+        "A pharmacy delivery driver is assigned to collect your prepared medicines.",
       icon: "Truck",
       accent: serviceAccent("pharmacy"),
     },
     {
       id: "delivered",
       appId: null,
-      title: "Pay and receive",
+      title: "Receive Your Medicines",
       description:
-        "When the order is out for delivery, pay the bill in the app and share the 4-digit code with the delivery partner.",
+        "Track your order and receive your medicines at your selected address.",
       icon: "House",
       accent: serviceAccent("pharmacy"),
     },
   ],
-  cta: { label: "Order Medicine", href: "/pharmacy" },
+  cta: { label: "Order Medicines", href: "/pharmacy" },
 };
 
 /* -------------------------------------------------------------------------
@@ -968,7 +1080,7 @@ export const stats: StatsContent = {
       value: 500,
       suffix: "+",
       label: "Doctors",
-      description: "Care partners on the platform",
+      description: "Practitioners on the platform",
       icon: "Stethoscope",
       placeholder: true,
     },
@@ -976,7 +1088,7 @@ export const stats: StatsContent = {
       id: "pharmacies",
       value: 150,
       suffix: "+",
-      label: "Partner pharmacies",
+      label: "Pharmacies",
       description: "Ready to fulfil medicine orders",
       icon: "Store",
       placeholder: true,
@@ -1054,7 +1166,7 @@ export const testimonials: TestimonialsContent = {
       name: "Dr. Sample Name",
       role: "General physician",
       appId: "doctor",
-      accent: "indigo",
+      accent: "video",
       placeholder: true,
     },
     {
@@ -1062,7 +1174,7 @@ export const testimonials: TestimonialsContent = {
       quote:
         "New orders arrive clearly and I can hand them to a driver in a couple of taps. It has simplified our counter.",
       name: "Sample Pharmacist",
-      role: "Pharmacy owner",
+      role: "Pharmacist",
       appId: "pharmacy-shop",
       accent: "success",
       placeholder: true,
@@ -1072,9 +1184,9 @@ export const testimonials: TestimonialsContent = {
       quote:
         "Pickups and drop-offs are easy to follow, and the navigation takes me straight to each address.",
       name: "Sample Driver",
-      role: "Delivery partner",
+      role: "Pharmacy delivery driver",
       appId: "driver",
-      accent: "amber",
+      accent: "physio",
       placeholder: true,
     },
     {
@@ -1125,8 +1237,8 @@ export interface FaqContent {
 export const faq: FaqContent = {
   id: "faq",
   eyebrow: "FAQ",
-  title: "Frequently asked questions",
-  description: "Quick answers about how AIM works.",
+  title: "Frequently Asked Questions",
+  description: "Find answers to common questions about AIM and its services.",
   contactPrompt: "Can't find what you're looking for?",
   contactCta: { label: "Contact us", href: "/contact" },
   items: [
@@ -1134,68 +1246,67 @@ export const faq: FaqContent = {
       id: "what-is-aim",
       question: "What is AIM?",
       answer:
-        "AIM is a healthcare platform that brings audio and video consultations, home visits, nurse and physiotherapist bookings, ambulance requests and medicine orders together in one place.",
+        "AIM is a healthcare platform that connects patients with medical professionals and healthcare services. You can book consultations, request home healthcare services, and order medicines through AIM.",
     },
     {
       id: "signup",
       question: "How do I sign up?",
       answer:
-        "Download the AIM Patient app, enter your details and your mobile number, and confirm it with a one-time code (OTP). You then save your address and accept the Terms & Conditions.",
+        "Download the AIM Patient App, register using your mobile number, and follow the instructions to create your account.",
     },
     {
       id: "book-consultation",
-      question: "How do I talk to a doctor?",
+      question: "How do I book a consultation?",
       answer:
-        "Open the AIM Patient app and choose Audio or Video Consultation. Pick a doctor who is online, add your symptoms, pay in the app and start the call. There is no appointment time to pick. For a home visit you send a request for your address, and for a nurse or physiotherapist you pick dates and times.",
+        "Open the AIM Patient App, select a consultation service, choose an available medical professional, and book your preferred appointment.",
     },
     {
-      id: "emergency",
-      question: "What happens when I request an ambulance?",
+      id: "after-medicine-order",
+      question: "What happens after I place a medicine order?",
       answer:
-        "In the Patient app you confirm your pickup address and choose a nearby hospital or a private ambulance. Once your request is accepted you can see the provider's details and follow the ambulance on a live map. In a life-threatening situation, always contact your local emergency number as well.",
+        "Your order is sent to the pharmacy for availability checks and preparation. Once it is ready, the delivery process begins, and you can track the order.",
     },
     {
       id: "order-medicine",
       question: "How do I order medicines?",
       answer:
-        "In the Patient app, choose a nearby partner pharmacy, then upload your prescription or type the medicines you need and place the order. You can track it in the app and pay the bill when it is out for delivery.",
+        "Open the Pharmacy section, search for the medicines you need, add them to your cart, and place your order.",
     },
     {
       id: "prescription",
       question: "Do I need a prescription to order medicines?",
       answer:
-        "The app asks whether you have a prescription. If you do, you upload photos of it. If you don't, you type each medicine name and the quantity you want. Always follow your doctor's and pharmacist's advice.",
+        "Some medicines require a valid prescription. You can upload your prescription when placing an order if required.",
     },
     {
       id: "payment",
-      question: "How do I pay?",
+      question: "How can I pay for my order?",
       answer:
-        "You pay in the app, online or from your AIM wallet. For medicine orders you pay the pharmacy's bill when the order is out for delivery.",
+        "You can choose from the payment methods available during checkout.",
     },
     {
       id: "support",
-      question: "What if I need help with the app?",
+      question: "What if I need help with my order?",
       answer:
-        "You can raise a support ticket from the app, follow the replies in the ticket and rate the help you received.",
+        "Contact the AIM support team through the available support options in the app or website.",
     },
     {
       id: "diagnosis",
-      question: "Does this website give a diagnosis?",
+      question: "Does AIM provide medical diagnoses?",
       answer:
-        "No. The information on this website is general and is not a diagnosis. For medical advice, talk to a doctor.",
+        "AIM connects you with medical professionals who can assess your health concerns and provide appropriate medical advice. Medical assessments and diagnoses are provided by medical professionals, not by the AIM platform itself.",
     },
     {
-      id: "partners",
-      question: "I'm a doctor, pharmacy or driver. How do I join?",
+      id: "multi-pharmacy",
+      question: "Can I order medicines from different pharmacies?",
       answer:
-        "Each role has its own AIM app: AIM Doctor, AIM Pharmacy Shop and AIM Driver. Download the one that matches your role and follow the sign-up steps, or contact us to learn more. You can start on the Join AIM page.",
-      link: { label: "Join AIM", href: "/join" },
+        "Medicine availability may vary between pharmacies. Depending on the order and available pharmacies, your order may be fulfilled by one or more pharmacies.",
     },
     {
-      id: "download",
-      question: "Where can I download the apps?",
+      id: "order-delayed",
+      question: "What happens if my order is delayed?",
       answer:
-        "The apps will be available on the App Store and Google Play. Store links are coming soon, so check back here for the latest.",
+        "Check your order status in the app. If you need further assistance, contact the AIM support team.",
     },
   ],
 };
@@ -1208,15 +1319,18 @@ export interface CtaContent {
   id: string;
   title: string;
   description: string;
+  supportingText: string;
   storeGroupLabel: string;
   secondaryCta: CallToAction;
 }
 
 export const cta: CtaContent = {
   id: "download",
-  title: "Take better care of your health, starting today",
+  title: "Your Healthcare Starts with AIM.",
   description:
-    "Download the AIM app to talk to a doctor, order medicines and request an ambulance, all in one place.",
+    "Connect with medical professionals, book healthcare services, and order medicines with ease.",
+  supportingText:
+    "Download the AIM app and access healthcare services whenever you need them.",
   storeGroupLabel: "Download the AIM app",
   secondaryCta: { label: "Talk to our team", href: "/contact" },
 };
@@ -1241,31 +1355,180 @@ export interface IconStep {
  * /services
  * ----------------------------------------------------------------------- */
 
+export interface ServiceCardScreen {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /**
+   * Asset already includes a device bezel (marketing mockup). Cards and
+   * "In the app" views show it as-is — no second CSS phone frame.
+   */
+  deviceMockup?: boolean;
+}
+
+export interface ServiceAppScreen {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** Same meaning as on `ServiceCardScreen`. */
+  deviceMockup?: boolean;
+  /** Peek used on the home services grid cards. */
+  card: ServiceCardScreen;
+}
+
 export interface ServicesPageContent {
   intro: PageIntro;
   /** Hub (hero visual) copy. */
   hub: {
     /** aria-label for the services hub navigation landmark. */
     ariaLabel: string;
+    /** Screen-reader-only description of the centre customer illustration. */
+    customerLabel: string;
+    /** Screen-reader-only sentence: AIM links the customer to each service. */
+    connectsLabel: string;
   };
+  howAimHelpsHeading: string;
+  sellingPointHeading: string;
   featuresHeading: string;
   bestForHeading: string;
   stepsHeading: string;
+  /** Opens the animated How it works dialog from the info card. */
+  storyOpenLabel: string;
+  /** Accessible label for closing the How it works dialog. */
+  storyCloseLabel: string;
   downloadCta: CallToAction;
+  /**
+   * Real Patient app screens for services that have one. Emergency and
+   * Pharmacy are included (owner-approved). Missing ids keep the animation only.
+   */
+  screens: Partial<Record<ServiceId, ServiceAppScreen>>;
 }
 
 export const servicesPage: ServicesPageContent = {
   intro: {
     eyebrow: "Our services",
-    title: "Seven ways AIM looks after your health",
+    title: "Healthcare Services That Connect You to the Care You Need.",
     description:
-      "Talk to a doctor by audio or video, request a home visit, book a nurse or physiotherapist, request an ambulance and order medicines, all in one place.",
+      "Explore medical consultations, home healthcare, emergency assistance, and pharmacy services through AIM. Find the right healthcare professional and access services based on your needs and location.",
   },
-  hub: { ariaLabel: "AIM services overview" },
-  featuresHeading: "What's included",
+  hub: {
+    ariaLabel: "AIM services overview",
+    customerLabel:
+      "A customer holding a phone at the centre of the services hub.",
+    connectsLabel: "AIM connects the customer to each service.",
+  },
+  howAimHelpsHeading: "How AIM helps",
+  sellingPointHeading: "Why choose this service?",
+  featuresHeading: "Key benefits",
   bestForHeading: "Best for",
   stepsHeading: "How it works",
+  storyOpenLabel: "Watch",
+  storyCloseLabel: "Close how it works",
   downloadCta: { label: "Get the app", href: "/apps" },
+  screens: {
+    "audio-consultation": {
+      // From source-screens/patient-video-new.jpeg (audio call mockup)
+      src: "/screens/patient/audio-call.webp",
+      alt: "AIM Patient App: Audio Consultation call with a doctor",
+      width: 371,
+      height: 702,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/audio-call-sm.webp",
+        alt: "AIM Patient App screen: audio consultation call in progress",
+        width: 371,
+        height: 702,
+        deviceMockup: true,
+      },
+    },
+    "video-consultation": {
+      // From source-screens/patient-audio-new.jpeg (video call mockup)
+      src: "/screens/patient/video-call.webp",
+      alt: "AIM Patient App: Video Consultation call with a doctor",
+      width: 370,
+      height: 700,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/video-call-sm.webp",
+        alt: "AIM Patient App screen: video consultation call in progress",
+        width: 370,
+        height: 700,
+        deviceMockup: true,
+      },
+    },
+    "home-visit-consultation": {
+      src: "/screens/patient/home-visit-mock.webp",
+      alt: "AIM Patient App: Home-Visit Consultation, doctor on the way",
+      width: 341,
+      height: 655,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/home-visit-mock-sm.webp",
+        alt: "AIM Patient App screen: home-visit consultation tracking",
+        width: 341,
+        height: 655,
+        deviceMockup: true,
+      },
+    },
+    "nurse-consultation": {
+      src: "/screens/patient/nurse-mock.webp",
+      alt: "AIM Patient App: Nurse Consultation booking",
+      width: 342,
+      height: 657,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/nurse-mock-sm.webp",
+        alt: "AIM Patient App screen: nurse consultation booking",
+        width: 342,
+        height: 657,
+        deviceMockup: true,
+      },
+    },
+    physiotherapist: {
+      src: "/screens/patient/physio-mock.webp",
+      alt: "AIM Patient App: Physiotherapy session booking",
+      width: 341,
+      height: 653,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/physio-mock-sm.webp",
+        alt: "AIM Patient App screen: physiotherapy home session",
+        width: 341,
+        height: 653,
+        deviceMockup: true,
+      },
+    },
+    emergency: {
+      src: "/screens/patient/emergency-mock.webp",
+      alt: "AIM Patient App: Emergency assistance, ambulance tracking",
+      width: 341,
+      height: 657,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/emergency-mock-sm.webp",
+        alt: "AIM Patient App screen: emergency ambulance dispatched",
+        width: 341,
+        height: 657,
+        deviceMockup: true,
+      },
+    },
+    pharmacy: {
+      src: "/screens/patient/pharmacy-mock.webp",
+      alt: "AIM Patient App: Pharmacy order and delivery",
+      width: 343,
+      height: 658,
+      deviceMockup: true,
+      card: {
+        src: "/screens/patient/pharmacy-mock-sm.webp",
+        alt: "AIM Patient App screen: pharmacy order tracking",
+        width: 343,
+        height: 658,
+        deviceMockup: true,
+      },
+    },
+  },
 };
 
 /* -------------------------------------------------------------------------
@@ -1281,9 +1544,9 @@ export interface AppsPageContent {
 export const appsPage: AppsPageContent = {
   intro: {
     eyebrow: "Our apps",
-    title: "Four apps, built for everyone in the care chain",
+    title: "One platform, four apps",
     description:
-      "Patients, doctors, pharmacies and drivers each get an app designed for their job. Together they keep care, medicines and deliveries moving.",
+      "AIM is one complete healthcare platform with four apps. Patients, practitioners, pharmacists and pharmacy delivery drivers each use the app made for their role.",
   },
   featuresHeading: "Key features",
   downloadHeading: "Download",
@@ -1313,7 +1576,7 @@ export const pharmacyPage: PharmacyPageContent = {
     eyebrow: "How to order",
     title: "Order medicine in five simple steps",
     description:
-      "Everything happens in the AIM Patient app, from choosing a pharmacy to receiving your order.",
+      "Everything happens in the AIM Patient App, from choosing a pharmacy to receiving your order.",
     stepLabel: "Step",
   },
   steps: [
@@ -1344,7 +1607,7 @@ export const pharmacyPage: PharmacyPageContent = {
       icon: "PackageCheck",
       title: "Pay the bill and receive",
       description:
-        "When the order is out for delivery, pay the bill online or from your wallet, then share the 4-digit code with the delivery partner.",
+        "When the order is out for delivery, pay the bill online or from your wallet, then share the 4-digit code with the pharmacy delivery driver.",
     },
   ],
   benefitsHeading: "Why order with AIM",
@@ -1364,7 +1627,7 @@ export const pharmacyPage: PharmacyPageContent = {
         id: "how-to-order",
         question: "How do I order medicine?",
         answer:
-          "Open the AIM Patient app and choose Pharmacy. Pick a nearby partner pharmacy, upload your prescription or type the medicines you need, and place the order. Track it in the app and pay the bill when it is out for delivery.",
+          "Open the AIM Patient App and choose Pharmacy. Pick a nearby partner pharmacy, upload your prescription or type the medicines you need, and place the order. Track it in the app and pay the bill when it is out for delivery.",
       },
       {
         id: "need-prescription",
@@ -1376,7 +1639,7 @@ export const pharmacyPage: PharmacyPageContent = {
         id: "track",
         question: "Can I track my order?",
         answer:
-          "Yes. The app shows your order's status from placed to delivered, and a Track Live button opens once a driver is assigned.",
+          "Yes. The app shows your order's status from placed to delivered, and a Track Live button opens once a pharmacy delivery driver is assigned.",
       },
       {
         id: "unavailable",
@@ -1426,14 +1689,14 @@ export const emergencyPage: EmergencyPageContent = {
     eyebrow: "Emergency",
     title: "Help when every minute counts",
     description:
-      "In an emergency, act fast. Call your local emergency number first, then use the AIM Patient app to request an ambulance and follow it on a live map.",
+      "In an emergency, act fast. Call your local emergency number first, then use the AIM Patient App to request an ambulance and follow it on a live map.",
   },
   call: {
     label: "Call emergency number",
     number: null,
     placeholderLabel: "[PLACEHOLDER: add local emergency number]",
     helper: "Stay calm and speak clearly.",
-    appCta: { label: "Request an ambulance in the AIM app", href: "/apps" },
+    appCta: { label: "Request an ambulance in the AIM Patient App", href: "/apps" },
   },
   warningSigns: {
     title: "Get emergency help right away if you or someone else has:",
@@ -1470,7 +1733,7 @@ export const emergencyPage: EmergencyPageContent = {
         icon: "MapPin",
         title: "Give your exact location",
         description:
-          "Give the exact address or landmarks. In the AIM Patient app you confirm your pickup address when you request an ambulance.",
+          "Give the exact address or landmarks. In the AIM Patient App you confirm your pickup address when you request an ambulance.",
       },
       {
         icon: "Activity",
@@ -1489,7 +1752,7 @@ export const emergencyPage: EmergencyPageContent = {
   howAimHelps: {
     title: "How AIM Emergency helps",
     description:
-      "AIM complements, and never replaces, your local emergency number. In the Patient app you can request an ambulance from a nearby hospital or a private provider and follow it on a live map.",
+      "AIM complements, and never replaces, your local emergency number. In the AIM Patient App you can request an ambulance from a nearby hospital or a private provider and follow it on a live map.",
   },
   prepare: {
     title: "Be ready before you need it",
@@ -1497,7 +1760,7 @@ export const emergencyPage: EmergencyPageContent = {
     items: [
       {
         icon: "Smartphone",
-        title: "Install the AIM Patient app",
+        title: "Install the AIM Patient App",
         description: "Have it on your phone and signed in before an emergency.",
       },
       {
@@ -1541,8 +1804,8 @@ export const aboutPage: AboutPageContent = {
     eyebrow: "Our mission",
     title: "One platform for every step of care",
     paragraphs: [
-      "Getting healthcare often means juggling phone calls, travel, pharmacy trips and waiting. AIM brings consultations, home care, ambulance requests and medicine orders into a single, connected app.",
-      "Patients book and order from one app, while doctors, pharmacies and drivers each have their own app that keeps everyone in sync, from the first consultation to the medicine at your door.",
+      "Getting healthcare often means juggling phone calls, travel, pharmacy trips and waiting. AIM brings consultations, home care, ambulance requests and medicine orders into one platform.",
+      "Patients book and order from the AIM Patient App, while practitioners, pharmacists and pharmacy delivery drivers each use their own AIM app. Together the four apps keep everyone in sync, from the first consultation to the medicine at your door.",
     ],
   },
   values: {
@@ -1566,7 +1829,7 @@ export const aboutPage: AboutPageContent = {
         icon: "Activity",
         title: "Connected",
         description:
-          "Patients, doctors, pharmacies and drivers work together on one platform.",
+          "Patients, practitioners, pharmacies and pharmacy delivery drivers work together on one platform.",
       },
       {
         icon: "ShieldCheck",
@@ -1653,7 +1916,7 @@ export const contactPage: ContactPageContent = {
     eyebrow: "Contact",
     title: "We'd love to hear from you",
     description:
-      "Questions about the apps, partnerships or joining AIM as a doctor, pharmacy or driver? Send us a message and we'll get back to you.",
+      "Questions about the apps, partnerships or joining AIM as a practitioner, pharmacist or pharmacy delivery driver? Send us a message and we'll get back to you.",
   },
   form: {
     heading: "Send us a message",
@@ -1672,9 +1935,9 @@ export const contactPage: ContactPageContent = {
     },
     roleOptions: [
       { value: "patient", label: "Patient or customer" },
-      { value: "doctor", label: "Doctor or care partner" },
-      { value: "pharmacy", label: "Pharmacy or medicine shop" },
-      { value: "driver", label: "Driver" },
+      { value: "doctor", label: "Practitioner (Doctor, Nurse, Physiotherapist)" },
+      { value: "pharmacy", label: "Pharmacist" },
+      { value: "driver", label: "Pharmacy delivery driver" },
       { value: "other", label: "Something else" },
     ],
     consentLabel: "I agree that AIM may contact me about my message.",

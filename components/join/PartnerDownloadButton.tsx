@@ -26,10 +26,10 @@ function resolveHref(
 }
 
 /**
- * "Download the Healthcare Partner app". The destination comes from the store links
- * of the Doctor app in `lib/data.ts` (still `null` placeholders), so the
- * button is inert and marked "Coming soon" until a real link is added. It
- * never names a store.
+ * "Download the AIM Practitioner App". The destination comes from the store
+ * links of the Practitioner app in `lib/data.ts` (still `null` placeholders),
+ * so the button is inert and marked "Coming soon" until a real link is added.
+ * It never names a store.
  */
 export function PartnerDownloadButton({
   variant = "primary",
@@ -39,9 +39,9 @@ export function PartnerDownloadButton({
 }: {
   variant?: keyof typeof styles;
   className?: string;
-  /** Which app's store links to use. Defaults to the Doctor app. */
+  /** Which app's store links to use. Defaults to the AIM Practitioner App. */
   appId?: AppId;
-  /** Full button text. Defaults to "Download the {app} app" for the partner app. */
+  /** Full button text. Defaults to "Download the {app}" for the practitioner app. */
   label?: string;
 }) {
   const label =

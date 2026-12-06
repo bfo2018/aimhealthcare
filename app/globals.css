@@ -147,16 +147,16 @@
   --accent: oklch(0.96 0.022 205);
   --accent-foreground: oklch(0.38 0.08 215);
 
-  /* Emergency: red */
-  --emergency: oklch(0.54 0.22 27);
-  --emergency-foreground: oklch(0.99 0 0);
-  --emergency-soft: oklch(0.96 0.025 22);
+  /* Emergency: app red #CC2435 (5.42:1 white text) */
+  --emergency: #cc2435;
+  --emergency-foreground: #ffffff;
+  --emergency-soft: color-mix(in srgb, #cc2435 18%, white);
   --destructive: var(--emergency);
 
-  /* Success: green */
-  --success: oklch(0.5 0.14 150);
-  --success-foreground: oklch(0.99 0 0);
-  --success-soft: oklch(0.96 0.035 150);
+  /* Success / Pharmacy: app green #29AA4D (ink #1F7A38 = 5.39:1 on white) */
+  --success: #29aa4d;
+  --success-foreground: #ffffff;
+  --success-soft: color-mix(in srgb, #29aa4d 18%, white);
 
   /* Default tone follows the primary colour */
   --tone: var(--primary);
@@ -166,39 +166,71 @@
   --tone-solid: var(--tone);
 }
 
-/* Accent tones available to services / apps (see AccentColor in lib/data.ts) */
+/* Accent tones available to services / apps (see AccentColor in lib/data.ts).
+   --tone: base (fills, soft tints). --tone-ink: ≥4.5:1 on white for text/icons.
+   --tone-solid + --tone-on: buttons / step numbers (≥4.5:1).
+
+   Re-bind --color-tone-* here: @theme maps those to var(--tone-*) on :root,
+   which would otherwise compute once to the primary and inherit as a fixed
+   colour, ignoring per-card --tone overrides. */
 [data-accent] {
-  --tone-soft: color-mix(in oklch, var(--tone) 12%, white);
-  --tone-ink: color-mix(in oklch, var(--tone) var(--ink-mix, 100%), black);
+  --tone-soft: color-mix(in srgb, var(--tone) 18%, white);
+  --tone-ink: var(--tone);
   --tone-on: white;
   --tone-solid: var(--tone);
+  --color-tone: var(--tone);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-on: var(--tone-on);
+  --color-tone-solid: var(--tone-solid);
+  --color-tone-soft: var(--tone-soft);
 }
 [data-accent="primary"] {
   --tone: var(--primary);
+  --tone-soft: var(--primary-soft);
 }
-[data-accent="sky"] {
-  --tone: oklch(0.58 0.13 240);
-  --ink-mix: 78%;
-  /* White on the raw sky tone is 4.2:1; this darker shade of it is 5.4:1. */
-  --tone-solid: color-mix(in oklch, var(--tone) 90%, black);
+/* Audio #1FB9B9 — white on base 2.41:1 FAIL; ink #0F8080 = 4.75:1; dark text on base */
+[data-accent="audio"] {
+  --tone: #1fb9b9;
+  --tone-ink: #0f8080;
+  --tone-solid: #1fb9b9;
+  --tone-on: #0a2424;
 }
-[data-accent="indigo"] {
-  --tone: oklch(0.52 0.18 275);
+/* Video #6C5975 — white on base 6.32:1 PASS */
+[data-accent="video"] {
+  --tone: #6c5975;
+  --tone-ink: #6c5975;
 }
-[data-accent="violet"] {
-  --tone: oklch(0.54 0.2 305);
-  --ink-mix: 90%;
+/* Home-Visit #FAD258 — white on base 1.46:1 FAIL; ink #8A6F1F = 4.80:1; dark text on base */
+[data-accent="home-visit"] {
+  --tone: #fad258;
+  --tone-ink: #8a6f1f;
+  --tone-solid: #fad258;
+  --tone-on: #2a2208;
 }
-[data-accent="amber"] {
-  --tone: oklch(0.66 0.15 65);
-  --ink-mix: 62%;
-  --tone-on: oklch(0.2 0.04 65);
+/* Nurse #EE7385 — white on base 2.83:1 FAIL; ink #B84D5C = 4.94:1; dark text on base */
+[data-accent="nurse"] {
+  --tone: #ee7385;
+  --tone-ink: #b84d5c;
+  --tone-solid: #ee7385;
+  --tone-on: #2a1014;
+}
+/* Physiotherapist #07609A — white on base 6.67:1 PASS */
+[data-accent="physio"] {
+  --tone: #07609a;
+  --tone-ink: #07609a;
 }
 [data-accent="emergency"] {
   --tone: var(--emergency);
+  --tone-ink: #cc2435;
+  --tone-soft: color-mix(in srgb, #cc2435 18%, white);
 }
+/* Pharmacy #29AA4D — white on base 3.02:1 FAIL; solid #1F7A38 = 5.39:1 with white text */
 [data-accent="success"] {
   --tone: var(--success);
+  --tone-ink: #1f7a38;
+  --tone-solid: #1f7a38;
+  --tone-on: white;
+  --tone-soft: color-mix(in srgb, #29aa4d 18%, white);
 }
 
 /* -------------------------------------------------------------------------
@@ -407,14 +439,26 @@
     transform: scale(3.3);
   }
 }
-/* A dot travels logo -> node and back. --dx/--dy are in SVG user units. */
+/*
+ * A dot travels customer -> AIM badge (midpoint) -> service and back.
+ * --dx/--dy are the node offset; --mx/--my are the AIM badge (mid-spoke)
+ * (all in SVG user units from the centre).
+ */
 @keyframes hub-pulse {
   0% {
     opacity: 0;
     transform: translate(0, 0);
   }
-  6% {
+  5% {
     opacity: 1;
+  }
+  18% {
+    opacity: 1;
+    transform: translate(var(--mx), var(--my));
+  }
+  22% {
+    opacity: 0.9;
+    transform: translate(var(--mx), var(--my));
   }
   40% {
     opacity: 1;
@@ -428,6 +472,10 @@
   60% {
     opacity: 1;
   }
+  78% {
+    opacity: 1;
+    transform: translate(var(--mx), var(--my));
+  }
   92% {
     opacity: 1;
     transform: translate(0, 0);
@@ -438,6 +486,38 @@
   }
 }
 
+/* Phone screen soft glow (centre customer). Transform/opacity only. */
+@keyframes hub-screen-glow {
+  0%,
+  55%,
+  100% {
+    opacity: 0.25;
+  }
+  65%,
+  78% {
+    opacity: 0.95;
+  }
+}
+
+/* Occasional notification / heart pop on the phone. */
+@keyframes hub-notif {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  78%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+
 .hub-ring {
   /* Static fallback (reduced motion): faint concentric rings */
   opacity: 0.18;
@@ -445,6 +525,12 @@
 }
 .hub-pulse {
   display: none;
+}
+.hub-screen-glow,
+.hub-notif {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0.25;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -464,7 +550,16 @@
     animation-delay: var(--pd, 0s);
     opacity: 0;
   }
-  [data-hub-paused="true"] :is(.hub-spin, .hub-counter, .hub-ring, .hub-pulse),
+  .hub-screen-glow {
+    animation: hub-screen-glow 5.5s ease-in-out infinite;
+  }
+  .hub-notif {
+    animation: hub-notif 6.5s ease-in-out infinite;
+    animation-delay: 1.8s;
+    opacity: 0;
+  }
+  [data-hub-paused="true"]
+    :is(.hub-spin, .hub-counter, .hub-ring, .hub-pulse, .hub-screen-glow, .hub-notif),
   [data-hub-paused="true"] .emergency-pulse::before {
     animation-play-state: paused;
   }

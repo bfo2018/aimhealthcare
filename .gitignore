@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# Original app screenshots (never copy into public/)
+/source-screens/
+/tmp-screens/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

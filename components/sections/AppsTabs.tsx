@@ -12,12 +12,13 @@ import { Icon } from "@/components/Icon";
 import { AppPhone } from "@/components/sections/AppPhone";
 import { StoreButtons } from "@/components/sections/StoreButtons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { apps, appsSection, type AppId } from "@/lib/data";
+import { appsSection, platformApps, type AppId } from "@/lib/data";
 
 export function AppsTabs() {
   const reduceMotion = useReducedMotion();
-  const [activeId, setActiveId] = useState<AppId>(apps[0].id);
-  const app = apps.find((item) => item.id === activeId) ?? apps[0];
+  const [activeId, setActiveId] = useState<AppId>(platformApps[0].id);
+  const app =
+    platformApps.find((item) => item.id === activeId) ?? platformApps[0];
 
   const panelVariants: Variants = {
     hidden: { opacity: 0, y: reduceMotion ? 0 : 16 },
@@ -79,7 +80,7 @@ export function AppsTabs() {
                 aria-label={appsSection.tabListLabel}
                 className="group-data-horizontal/tabs:h-auto h-auto max-w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-muted p-1.5"
               >
-                {apps.map((item) => (
+                {platformApps.map((item) => (
                   <TabsTrigger
                     key={item.id}
                     value={item.id}
@@ -155,26 +156,34 @@ export function AppsTabs() {
                     variants={itemVariants}
                     className="mt-8 text-sm font-bold"
                   >
-                    {appsSection.featuresHeading}
+                    {appsSection.rolesHeading}
                   </motion.h4>
                   <ul className="mt-4 grid gap-3">
-                    {app.features.map((feature) => (
+                    {app.loginRoles.map((role) => (
                       <motion.li
-                        key={feature.label}
+                        key={role}
                         variants={itemVariants}
                         className="flex items-center gap-3 text-sm font-medium"
                       >
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-tone-soft text-tone-ink">
                           <Icon
-                            name={feature.icon}
+                            name="UserRound"
                             className="size-4.5"
                             strokeWidth={1.75}
                           />
                         </span>
-                        {feature.label}
+                        {role}
                       </motion.li>
                     ))}
                   </ul>
+                  {app.rolesNote ? (
+                    <motion.p
+                      variants={itemVariants}
+                      className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground"
+                    >
+                      {app.rolesNote}
+                    </motion.p>
+                  ) : null}
 
                   <motion.div variants={itemVariants} className="mt-8">
                     <StoreButtons

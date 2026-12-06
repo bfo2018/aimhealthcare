@@ -1,0 +1,33 @@
+---
+description: AIM website content rules
+alwaysApply: true
+---
+
+# AIM website content rules
+
+- Simple, clear, professional English; short sentences ordinary users understand.
+- Avoid complicated medical terms and marketing language.
+- Explain what a service does and how users access it. Do not repeat the same information across sections.
+- Keep terminology consistent site-wide.
+- Do not invent features or promises. Understand real app behaviour first; explain it in plain English without assumptions.
+- Content only: do not change design, layout, colours, typography, illustrations, responsiveness, routes or interactions unless the task says so.
+- Standing safety bans (unless the owner confirms): prices/fees/commission/payout % or limits; earnings claims; delivery-time promises; "24/7"; "verified"; "certified"; "guaranteed"; "AI" claims; speciality lists; language claims.
+
+## Official app names (one platform, four apps)
+
+- **AIM Patient App** — Patient, Receptionist, Agency Owner, Agency Ambulance Driver, Hospital Ambulance Driver
+- **AIM Practitioner App** — Doctor, Nurse, Physiotherapist
+- **AIM Pharmacy App** — Pharmacist
+- **AIM Driver App** — Pharmacy Delivery Driver
+
+Ambulance drivers use the AIM Patient App. Pharmacy delivery drivers use the AIM Driver App. Never use device names (Healthcare, Healthcare Partner, Shopkeeper).
+
+## Terminology
+
+- Doctor + Nurse + Physiotherapist = practitioners; prefer "Practitioner (Doctor, Nurse, Physiotherapist)"
+- Pharmacist / pharmacy for the Pharmacy App (not shopkeeper / AIM Shop)
+- "Pharmacy delivery driver" for the Driver App; "ambulance driver" only for emergency
+- "order" for medicines; "request" for ambulance and home visit
+- AIM Admin only where franchise pages already mention it
+- List roles only; do not describe Receptionist, Agency Owner or Ambulance Driver features
+- Keep app names in `lib/data.ts` (`apps`, `partnerApp`) and `lib/join-content.ts` (`joinApps`); read them from there

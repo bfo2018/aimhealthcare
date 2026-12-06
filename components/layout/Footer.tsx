@@ -29,10 +29,12 @@ export function Footer() {
     label: service.title,
     href: service.href,
   }));
-  const appLinks: NavLink[] = apps.map((app) => ({
-    label: app.name,
-    href: `/apps#${app.id}`,
-  }));
+  const appLinks: NavLink[] = apps
+    .filter((app) => app.id !== "driver")
+    .map((app) => ({
+      label: app.name,
+      href: `/apps#${app.id}`,
+    }));
 
   return (
     <footer className="border-t border-border bg-surface">

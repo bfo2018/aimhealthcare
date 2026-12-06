@@ -57,6 +57,9 @@ export function CTA() {
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
               {cta.description}
             </p>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+              {cta.supportingText}
+            </p>
 
             <div className="mt-9 flex flex-col items-center justify-center gap-5 sm:flex-row">
               <StoreButtons

@@ -42,6 +42,10 @@ export function ServicesGrid() {
           ))}
           <EmergencyCard service={emergency} />
         </StaggerGrid>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground sm:mt-8">
+          {servicesSection.screensNote}
+        </p>
       </div>
     </section>
   );

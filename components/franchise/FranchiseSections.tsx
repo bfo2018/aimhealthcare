@@ -80,7 +80,7 @@ export function WhoItsForSection({
           {profiles.map((profile) => (
             <StaggerItem key={profile.title} as="li" className="h-full">
               <div
-                data-accent="sky"
+                data-accent="primary"
                 className="flex h-full flex-col items-center rounded-2xl border border-border bg-card p-6 text-center shadow-soft"
               >
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-tone-soft text-tone-ink">

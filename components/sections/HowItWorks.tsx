@@ -60,7 +60,7 @@ function StepNode({
       </span>
       <motion.span
         style={{ opacity: active, scale }}
-        className="absolute inset-0 flex items-center justify-center rounded-2xl bg-tone text-tone-on shadow-lift"
+        className="absolute inset-0 flex items-center justify-center rounded-2xl bg-tone-solid text-tone-on shadow-lift"
       >
         <Icon name={step.icon} className="size-6" strokeWidth={1.75} />
       </motion.span>
